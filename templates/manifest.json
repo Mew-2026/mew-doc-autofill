@@ -1,0 +1,1143 @@
+[
+ {
+  "stream": "battery",
+  "pack": "contract",
+  "kind": "consent-letter",
+  "file": "battery-contract-consent-letter.docx",
+  "original": "Consent Letter.docx",
+  "fields": [
+   "authorization_date",
+   "authorization_no",
+   "available_credits_mt",
+   "capacity_mt",
+   "letter_date",
+   "producer_name",
+   "quantity_mt",
+   "recycler_name",
+   "registration_date",
+   "registration_no",
+   "signatory_designation",
+   "signatory_email",
+   "signatory_name",
+   "signatory_phone",
+   "unit_place",
+   "validity_years"
+  ],
+  "tables": {}
+ },
+ {
+  "stream": "battery",
+  "pack": "contract",
+  "kind": "contract",
+  "file": "battery-contract-contract.docx",
+  "original": "EPR Credit Transfer Contract (Battery).docx",
+  "fields": [
+   "contract_day",
+   "contract_month",
+   "recycler_address",
+   "recycler_gstin",
+   "recycler_name",
+   "signatory_designation",
+   "signatory_email",
+   "signatory_name",
+   "signatory_phone"
+  ],
+  "tables": {}
+ },
+ {
+  "stream": "battery",
+  "pack": "contract",
+  "kind": "transfer-letter",
+  "file": "battery-contract-transfer-letter.docx",
+  "original": "Transfer Letter.docx",
+  "fields": [
+   "authorization_date",
+   "authorization_no",
+   "authorization_valid_till",
+   "certificate_number",
+   "current_owner",
+   "date_of_transaction",
+   "generated_by",
+   "letter_date",
+   "producer_name",
+   "quantity_in_tonnes",
+   "quantity_mt",
+   "recycler_name",
+   "registration_no",
+   "sno",
+   "unit_place",
+   "validity_years"
+  ],
+  "tables": {
+   "certificates": [
+    "sno",
+    "generated_by",
+    "current_owner",
+    "certificate_number",
+    "quantity_in_tonnes",
+    "date_of_transaction"
+   ]
+  }
+ },
+ {
+  "stream": "battery",
+  "pack": "contract",
+  "kind": "undertaking",
+  "file": "battery-contract-undertaking.docx",
+  "original": "Undertaking.docx",
+  "fields": [
+   "cto_no",
+   "date_of_procurement",
+   "date_of_sales",
+   "fy_of_sales",
+   "hsn_code",
+   "invoice_number",
+   "letter_date",
+   "procurement_type",
+   "producer_address",
+   "producer_name",
+   "quantity",
+   "quantity_mt",
+   "recycler_address",
+   "recycler_gstin",
+   "recycler_name",
+   "signatory_designation",
+   "signatory_name",
+   "sno"
+  ],
+  "tables": {
+   "purchases": [
+    "sno",
+    "date_of_procurement",
+    "procurement_type",
+    "hsn_code",
+    "quantity",
+    "invoice_number"
+   ],
+   "sales": [
+    "sno",
+    "fy_of_sales",
+    "date_of_sales",
+    "invoice_number",
+    "quantity"
+   ]
+  }
+ },
+ {
+  "stream": "battery",
+  "pack": "consent",
+  "kind": "consent-letter",
+  "file": "battery-consent-consent-letter.docx",
+  "original": "Consent Letter - If no to Contract.docx",
+  "fields": [
+   "authorization_date",
+   "authorization_no",
+   "available_credits_mt",
+   "capacity_mt",
+   "letter_date",
+   "producer_name",
+   "quantity_mt",
+   "recycler_name",
+   "registration_date",
+   "registration_no",
+   "signatory_designation",
+   "signatory_email",
+   "signatory_name",
+   "signatory_phone",
+   "unit_place",
+   "validity_years"
+  ],
+  "tables": {}
+ },
+ {
+  "stream": "battery",
+  "pack": "consent",
+  "kind": "transfer-letter",
+  "file": "battery-consent-transfer-letter.docx",
+  "original": "Transfer Letter.docx",
+  "fields": [
+   "authorization_date",
+   "authorization_no",
+   "authorization_valid_till",
+   "certificate_number",
+   "current_owner",
+   "date_of_transaction",
+   "generated_by",
+   "letter_date",
+   "producer_name",
+   "quantity_in_tonnes",
+   "quantity_mt",
+   "recycler_name",
+   "registration_no",
+   "sno",
+   "unit_place",
+   "validity_years"
+  ],
+  "tables": {
+   "certificates": [
+    "sno",
+    "generated_by",
+    "current_owner",
+    "certificate_number",
+    "quantity_in_tonnes",
+    "date_of_transaction"
+   ]
+  }
+ },
+ {
+  "stream": "battery",
+  "pack": "consent",
+  "kind": "undertaking",
+  "file": "battery-consent-undertaking.docx",
+  "original": "Undertaking.docx",
+  "fields": [
+   "cto_no",
+   "date_of_procurement",
+   "date_of_sales",
+   "fy_of_sales",
+   "hsn_code",
+   "invoice_number",
+   "letter_date",
+   "procurement_type",
+   "producer_address",
+   "producer_name",
+   "quantity",
+   "quantity_mt",
+   "recycler_address",
+   "recycler_gstin",
+   "recycler_name",
+   "signatory_designation",
+   "signatory_name",
+   "sno"
+  ],
+  "tables": {
+   "purchases": [
+    "sno",
+    "date_of_procurement",
+    "procurement_type",
+    "hsn_code",
+    "quantity",
+    "invoice_number"
+   ],
+   "sales": [
+    "sno",
+    "fy_of_sales",
+    "date_of_sales",
+    "invoice_number",
+    "quantity"
+   ]
+  }
+ },
+ {
+  "stream": "ewaste",
+  "pack": "contract",
+  "kind": "contract",
+  "file": "ewaste-contract-contract.docx",
+  "original": "1. EPR CREDIT TRANSFER DOCUMENT E-Waste (1).docx",
+  "fields": [
+   "contract_day",
+   "contract_month",
+   "recycler_address",
+   "recycler_gstin",
+   "recycler_name",
+   "signatory_designation",
+   "signatory_email",
+   "signatory_name",
+   "signatory_phone"
+  ],
+  "tables": {}
+ },
+ {
+  "stream": "ewaste",
+  "pack": "contract",
+  "kind": "consent-letter",
+  "file": "ewaste-contract-consent-letter.docx",
+  "original": "Consent Letter.docx",
+  "fields": [
+   "authorization_date",
+   "authorization_no",
+   "available_credits_mt",
+   "capacity_mt",
+   "letter_date",
+   "producer_name",
+   "quantity_mt",
+   "recycler_name",
+   "registration_date",
+   "registration_no",
+   "signatory_designation",
+   "signatory_email",
+   "signatory_name",
+   "signatory_phone",
+   "unit_place",
+   "validity_years"
+  ],
+  "tables": {}
+ },
+ {
+  "stream": "ewaste",
+  "pack": "contract",
+  "kind": "transfer-letter",
+  "file": "ewaste-contract-transfer-letter.docx",
+  "original": "Transfer Letter.docx",
+  "fields": [
+   "authorization_date",
+   "authorization_no",
+   "authorization_valid_till",
+   "certificate_number",
+   "current_owner",
+   "date_of_transaction",
+   "generated_by",
+   "letter_date",
+   "producer_name",
+   "quantity_in_tonnes",
+   "quantity_mt",
+   "recycler_name",
+   "registration_no",
+   "sno",
+   "unit_place",
+   "validity_years"
+  ],
+  "tables": {
+   "certificates": [
+    "sno",
+    "generated_by",
+    "current_owner",
+    "certificate_number",
+    "quantity_in_tonnes",
+    "date_of_transaction"
+   ]
+  }
+ },
+ {
+  "stream": "ewaste",
+  "pack": "contract",
+  "kind": "undertaking",
+  "file": "ewaste-contract-undertaking.docx",
+  "original": "Undertaking.docx",
+  "fields": [
+   "cto_no",
+   "date_of_procurement",
+   "date_of_sales",
+   "fy_of_sales",
+   "hsn_code",
+   "invoice_number",
+   "letter_date",
+   "procurement_type",
+   "producer_address",
+   "producer_name",
+   "quantity",
+   "quantity_mt",
+   "recycler_address",
+   "recycler_gstin",
+   "recycler_name",
+   "signatory_designation",
+   "signatory_name",
+   "sno"
+  ],
+  "tables": {
+   "purchases": [
+    "sno",
+    "date_of_procurement",
+    "procurement_type",
+    "hsn_code",
+    "quantity",
+    "invoice_number"
+   ],
+   "sales": [
+    "sno",
+    "fy_of_sales",
+    "date_of_sales",
+    "invoice_number",
+    "quantity"
+   ]
+  }
+ },
+ {
+  "stream": "ewaste",
+  "pack": "consent",
+  "kind": "consent-letter",
+  "file": "ewaste-consent-consent-letter.docx",
+  "original": "1. Consent Letter - MEW Consultants __ E-waste.docx",
+  "fields": [
+   "authorization_date",
+   "authorization_no",
+   "available_credits_mt",
+   "capacity_mt",
+   "letter_date",
+   "producer_name",
+   "quantity_mt",
+   "recycler_name",
+   "registration_date",
+   "registration_no",
+   "signatory_designation",
+   "signatory_email",
+   "signatory_name",
+   "signatory_phone",
+   "unit_place",
+   "validity_years"
+  ],
+  "tables": {}
+ },
+ {
+  "stream": "ewaste",
+  "pack": "consent",
+  "kind": "transfer-letter",
+  "file": "ewaste-consent-transfer-letter.docx",
+  "original": "Transfer Letter.docx",
+  "fields": [
+   "authorization_date",
+   "authorization_no",
+   "authorization_valid_till",
+   "certificate_number",
+   "current_owner",
+   "date_of_transaction",
+   "generated_by",
+   "letter_date",
+   "producer_name",
+   "quantity_in_tonnes",
+   "quantity_mt",
+   "recycler_name",
+   "registration_no",
+   "sno",
+   "unit_place",
+   "validity_years"
+  ],
+  "tables": {
+   "certificates": [
+    "sno",
+    "generated_by",
+    "current_owner",
+    "certificate_number",
+    "quantity_in_tonnes",
+    "date_of_transaction"
+   ]
+  }
+ },
+ {
+  "stream": "ewaste",
+  "pack": "consent",
+  "kind": "undertaking",
+  "file": "ewaste-consent-undertaking.docx",
+  "original": "Undertaking.docx",
+  "fields": [
+   "cto_no",
+   "date_of_procurement",
+   "date_of_sales",
+   "fy_of_sales",
+   "hsn_code",
+   "invoice_number",
+   "letter_date",
+   "procurement_type",
+   "producer_address",
+   "producer_name",
+   "quantity",
+   "quantity_mt",
+   "recycler_address",
+   "recycler_gstin",
+   "recycler_name",
+   "signatory_designation",
+   "signatory_name",
+   "sno"
+  ],
+  "tables": {
+   "purchases": [
+    "sno",
+    "date_of_procurement",
+    "procurement_type",
+    "hsn_code",
+    "quantity",
+    "invoice_number"
+   ],
+   "sales": [
+    "sno",
+    "fy_of_sales",
+    "date_of_sales",
+    "invoice_number",
+    "quantity"
+   ]
+  }
+ },
+ {
+  "stream": "plastic",
+  "pack": "contract",
+  "kind": "contract",
+  "file": "plastic-contract-contract.docx",
+  "original": "1. Plastic Waste EPR Credit Transfer Contract - MEW (2).docx",
+  "fields": [
+   "contract_day",
+   "contract_month",
+   "recycler_address",
+   "recycler_gstin",
+   "recycler_name",
+   "signatory_designation",
+   "signatory_email",
+   "signatory_name",
+   "signatory_phone"
+  ],
+  "tables": {}
+ },
+ {
+  "stream": "plastic",
+  "pack": "contract",
+  "kind": "consent-letter",
+  "file": "plastic-contract-consent-letter.docx",
+  "original": "2. Consent Letter - Plastic.docx",
+  "fields": [
+   "authorization_date",
+   "authorization_no",
+   "available_credits_mt",
+   "capacity_mt",
+   "letter_date",
+   "producer_name",
+   "quantity_mt",
+   "recycler_name",
+   "registration_date",
+   "registration_no",
+   "signatory_designation",
+   "signatory_email",
+   "signatory_name",
+   "signatory_phone",
+   "unit_place",
+   "validity_years"
+  ],
+  "tables": {}
+ },
+ {
+  "stream": "plastic",
+  "pack": "contract",
+  "kind": "undertaking",
+  "file": "plastic-contract-undertaking.docx",
+  "original": "3. Undertaking - Plastic.docx",
+  "fields": [
+   "cto_no",
+   "date_of_procurement",
+   "date_of_sales",
+   "fy_of_sales",
+   "hsn_code",
+   "invoice_number",
+   "letter_date",
+   "procurement_type",
+   "producer_address",
+   "producer_name",
+   "quantity",
+   "quantity_mt",
+   "recycler_address",
+   "recycler_gstin",
+   "recycler_name",
+   "signatory_designation",
+   "signatory_name",
+   "sno"
+  ],
+  "tables": {
+   "purchases": [
+    "sno",
+    "date_of_procurement",
+    "procurement_type",
+    "hsn_code",
+    "quantity",
+    "invoice_number"
+   ],
+   "sales": [
+    "sno",
+    "fy_of_sales",
+    "date_of_sales",
+    "invoice_number",
+    "quantity"
+   ]
+  }
+ },
+ {
+  "stream": "plastic",
+  "pack": "contract",
+  "kind": "transfer-letter",
+  "file": "plastic-contract-transfer-letter.docx",
+  "original": "4. Transfer Letter - Plastic.docx",
+  "fields": [
+   "authorization_date",
+   "authorization_no",
+   "authorization_valid_till",
+   "certificate_number",
+   "current_owner",
+   "date_of_transaction",
+   "generated_by",
+   "letter_date",
+   "producer_name",
+   "quantity_in_tonnes",
+   "quantity_mt",
+   "recycler_name",
+   "registration_no",
+   "sno",
+   "unit_place",
+   "validity_years"
+  ],
+  "tables": {
+   "certificates": [
+    "sno",
+    "generated_by",
+    "current_owner",
+    "certificate_number",
+    "quantity_in_tonnes",
+    "date_of_transaction"
+   ]
+  }
+ },
+ {
+  "stream": "plastic",
+  "pack": "consent",
+  "kind": "consent-letter",
+  "file": "plastic-consent-consent-letter.docx",
+  "original": "1. Consent Letter - MEW Consultants __ Plastic.docx",
+  "fields": [
+   "authorization_date",
+   "authorization_no",
+   "available_credits_mt",
+   "capacity_mt",
+   "producer_name",
+   "quantity_mt",
+   "recycler_name",
+   "registration_date",
+   "registration_no",
+   "signatory_designation",
+   "signatory_email",
+   "signatory_name",
+   "signatory_phone",
+   "unit_place",
+   "validity_years"
+  ],
+  "tables": {}
+ },
+ {
+  "stream": "plastic",
+  "pack": "consent",
+  "kind": "undertaking",
+  "file": "plastic-consent-undertaking.docx",
+  "original": "3. Undertaking - Plastic.docx",
+  "fields": [
+   "cto_no",
+   "date_of_procurement",
+   "date_of_sales",
+   "fy_of_sales",
+   "hsn_code",
+   "invoice_number",
+   "letter_date",
+   "procurement_type",
+   "producer_address",
+   "producer_name",
+   "quantity",
+   "quantity_mt",
+   "recycler_address",
+   "recycler_gstin",
+   "recycler_name",
+   "signatory_designation",
+   "signatory_name",
+   "sno"
+  ],
+  "tables": {
+   "purchases": [
+    "sno",
+    "date_of_procurement",
+    "procurement_type",
+    "hsn_code",
+    "quantity",
+    "invoice_number"
+   ],
+   "sales": [
+    "sno",
+    "fy_of_sales",
+    "date_of_sales",
+    "invoice_number",
+    "quantity"
+   ]
+  }
+ },
+ {
+  "stream": "plastic",
+  "pack": "consent",
+  "kind": "transfer-letter",
+  "file": "plastic-consent-transfer-letter.docx",
+  "original": "4. Transfer Letter - Plastic.docx",
+  "fields": [
+   "authorization_date",
+   "authorization_no",
+   "authorization_valid_till",
+   "certificate_number",
+   "current_owner",
+   "date_of_transaction",
+   "generated_by",
+   "letter_date",
+   "producer_name",
+   "quantity_in_tonnes",
+   "quantity_mt",
+   "recycler_name",
+   "registration_no",
+   "sno",
+   "unit_place",
+   "validity_years"
+  ],
+  "tables": {
+   "certificates": [
+    "sno",
+    "generated_by",
+    "current_owner",
+    "certificate_number",
+    "quantity_in_tonnes",
+    "date_of_transaction"
+   ]
+  }
+ },
+ {
+  "stream": "tyre",
+  "pack": "contract",
+  "kind": "contract",
+  "file": "tyre-contract-contract.docx",
+  "original": "1. Tyre Waste EPR Credit Transfer Contract - MEW (2).docx",
+  "fields": [
+   "contract_day",
+   "contract_month",
+   "recycler_address",
+   "recycler_gstin",
+   "recycler_name",
+   "signatory_designation",
+   "signatory_email",
+   "signatory_name",
+   "signatory_phone"
+  ],
+  "tables": {}
+ },
+ {
+  "stream": "tyre",
+  "pack": "contract",
+  "kind": "consent-letter",
+  "file": "tyre-contract-consent-letter.docx",
+  "original": "2. Consent Letter - Tyre.docx",
+  "fields": [
+   "authorization_date",
+   "authorization_no",
+   "available_credits_mt",
+   "capacity_mt",
+   "letter_date",
+   "producer_name",
+   "quantity_mt",
+   "recycler_name",
+   "registration_date",
+   "registration_no",
+   "signatory_designation",
+   "signatory_email",
+   "signatory_name",
+   "signatory_phone",
+   "unit_place",
+   "validity_years"
+  ],
+  "tables": {}
+ },
+ {
+  "stream": "tyre",
+  "pack": "contract",
+  "kind": "undertaking",
+  "file": "tyre-contract-undertaking.docx",
+  "original": "3. Undertaking - Tyre.docx",
+  "fields": [
+   "cto_no",
+   "date_of_procurement",
+   "date_of_sales",
+   "fy_of_sales",
+   "hsn_code",
+   "invoice_number",
+   "letter_date",
+   "procurement_type",
+   "producer_address",
+   "producer_name",
+   "quantity",
+   "quantity_mt",
+   "recycler_address",
+   "recycler_gstin",
+   "recycler_name",
+   "signatory_designation",
+   "signatory_name",
+   "sno"
+  ],
+  "tables": {
+   "purchases": [
+    "sno",
+    "date_of_procurement",
+    "procurement_type",
+    "hsn_code",
+    "quantity",
+    "invoice_number"
+   ],
+   "sales": [
+    "sno",
+    "fy_of_sales",
+    "date_of_sales",
+    "invoice_number",
+    "quantity"
+   ]
+  }
+ },
+ {
+  "stream": "tyre",
+  "pack": "contract",
+  "kind": "transfer-letter",
+  "file": "tyre-contract-transfer-letter.docx",
+  "original": "4. Transfer Letter - Tyre.docx",
+  "fields": [
+   "authorization_date",
+   "authorization_no",
+   "authorization_valid_till",
+   "certificate_number",
+   "current_owner",
+   "date_of_transaction",
+   "generated_by",
+   "letter_date",
+   "producer_name",
+   "quantity_in_tonnes",
+   "quantity_mt",
+   "recycler_name",
+   "registration_no",
+   "sno",
+   "unit_place",
+   "validity_years"
+  ],
+  "tables": {
+   "certificates": [
+    "sno",
+    "generated_by",
+    "current_owner",
+    "certificate_number",
+    "quantity_in_tonnes",
+    "date_of_transaction"
+   ]
+  }
+ },
+ {
+  "stream": "tyre",
+  "pack": "consent",
+  "kind": "consent-letter",
+  "file": "tyre-consent-consent-letter.docx",
+  "original": "1. Consent Letter - MEW Consultants __ Tyre.docx",
+  "fields": [
+   "authorization_date",
+   "authorization_no",
+   "available_credits_mt",
+   "capacity_mt",
+   "producer_name",
+   "quantity_mt",
+   "recycler_name",
+   "registration_date",
+   "registration_no",
+   "signatory_designation",
+   "signatory_email",
+   "signatory_name",
+   "signatory_phone",
+   "unit_place",
+   "validity_years"
+  ],
+  "tables": {}
+ },
+ {
+  "stream": "tyre",
+  "pack": "consent",
+  "kind": "undertaking",
+  "file": "tyre-consent-undertaking.docx",
+  "original": "3. Undertaking - Tyre.docx",
+  "fields": [
+   "cto_no",
+   "date_of_procurement",
+   "date_of_sales",
+   "fy_of_sales",
+   "hsn_code",
+   "invoice_number",
+   "letter_date",
+   "procurement_type",
+   "producer_address",
+   "producer_name",
+   "quantity",
+   "quantity_mt",
+   "recycler_address",
+   "recycler_gstin",
+   "recycler_name",
+   "signatory_designation",
+   "signatory_name",
+   "sno"
+  ],
+  "tables": {
+   "purchases": [
+    "sno",
+    "date_of_procurement",
+    "procurement_type",
+    "hsn_code",
+    "quantity",
+    "invoice_number"
+   ],
+   "sales": [
+    "sno",
+    "fy_of_sales",
+    "date_of_sales",
+    "invoice_number",
+    "quantity"
+   ]
+  }
+ },
+ {
+  "stream": "tyre",
+  "pack": "consent",
+  "kind": "transfer-letter",
+  "file": "tyre-consent-transfer-letter.docx",
+  "original": "4. Transfer Letter - Tyre.docx",
+  "fields": [
+   "authorization_date",
+   "authorization_no",
+   "authorization_valid_till",
+   "certificate_number",
+   "current_owner",
+   "date_of_transaction",
+   "generated_by",
+   "letter_date",
+   "producer_name",
+   "quantity_in_tonnes",
+   "quantity_mt",
+   "recycler_name",
+   "registration_no",
+   "sno",
+   "unit_place",
+   "validity_years"
+  ],
+  "tables": {
+   "certificates": [
+    "sno",
+    "generated_by",
+    "current_owner",
+    "certificate_number",
+    "quantity_in_tonnes",
+    "date_of_transaction"
+   ]
+  }
+ },
+ {
+  "stream": "usedoil",
+  "pack": "contract",
+  "kind": "contract",
+  "file": "usedoil-contract-contract.docx",
+  "original": "1. EPR CREDIT TRANSFER DOCUMENT Used Oil.docx",
+  "fields": [
+   "contract_day",
+   "contract_month",
+   "recycler_address",
+   "recycler_gstin",
+   "recycler_name",
+   "signatory_designation",
+   "signatory_email",
+   "signatory_name",
+   "signatory_phone"
+  ],
+  "tables": {}
+ },
+ {
+  "stream": "usedoil",
+  "pack": "contract",
+  "kind": "consent-letter",
+  "file": "usedoil-contract-consent-letter.docx",
+  "original": "Consent Letter (Used Oil) - Annexure I.docx",
+  "fields": [
+   "authorization_date",
+   "authorization_no",
+   "available_credits_mt",
+   "capacity_mt",
+   "letter_date",
+   "producer_name",
+   "quantity_mt",
+   "recycler_name",
+   "registration_date",
+   "registration_no",
+   "signatory_designation",
+   "signatory_email",
+   "signatory_name",
+   "signatory_phone",
+   "unit_place",
+   "validity_years"
+  ],
+  "tables": {}
+ },
+ {
+  "stream": "usedoil",
+  "pack": "contract",
+  "kind": "transfer-letter",
+  "file": "usedoil-contract-transfer-letter.docx",
+  "original": "Transfer Letter (Used Oil) - Annexure III.docx",
+  "fields": [
+   "authorization_date",
+   "authorization_no",
+   "authorization_valid_till",
+   "certificate_number",
+   "current_owner",
+   "date_of_transaction",
+   "generated_by",
+   "letter_date",
+   "producer_name",
+   "quantity_in_tonnes",
+   "quantity_mt",
+   "recycler_name",
+   "registration_no",
+   "sno",
+   "unit_place",
+   "validity_years"
+  ],
+  "tables": {
+   "certificates": [
+    "sno",
+    "generated_by",
+    "current_owner",
+    "certificate_number",
+    "quantity_in_tonnes",
+    "date_of_transaction"
+   ]
+  }
+ },
+ {
+  "stream": "usedoil",
+  "pack": "contract",
+  "kind": "undertaking",
+  "file": "usedoil-contract-undertaking.docx",
+  "original": "Undertaking (Used Oil)- Annexure II.docx",
+  "fields": [
+   "cto_no",
+   "date_of_procurement",
+   "date_of_sales",
+   "fy_of_sales",
+   "hsn_code",
+   "invoice_number",
+   "letter_date",
+   "procurement_type",
+   "producer_name",
+   "quantity",
+   "quantity_mt",
+   "recycler_address",
+   "recycler_gstin",
+   "recycler_name",
+   "signatory_designation",
+   "signatory_name",
+   "sno"
+  ],
+  "tables": {
+   "purchases": [
+    "sno",
+    "date_of_procurement",
+    "procurement_type",
+    "hsn_code",
+    "quantity",
+    "invoice_number"
+   ],
+   "sales": [
+    "sno",
+    "fy_of_sales",
+    "date_of_sales",
+    "invoice_number",
+    "quantity"
+   ]
+  }
+ },
+ {
+  "stream": "usedoil",
+  "pack": "consent",
+  "kind": "consent-letter",
+  "file": "usedoil-consent-consent-letter.docx",
+  "original": "1. Consent Letter - MEW Consultants __ Used Oil.docx",
+  "fields": [
+   "authorization_date",
+   "authorization_no",
+   "available_credits_mt",
+   "capacity_mt",
+   "letter_date",
+   "producer_name",
+   "quantity_mt",
+   "recycler_name",
+   "registration_date",
+   "registration_no",
+   "signatory_designation",
+   "signatory_email",
+   "signatory_name",
+   "signatory_phone",
+   "unit_place",
+   "validity_years"
+  ],
+  "tables": {}
+ },
+ {
+  "stream": "usedoil",
+  "pack": "consent",
+  "kind": "transfer-letter",
+  "file": "usedoil-consent-transfer-letter.docx",
+  "original": "Transfer Letter (Used Oil) - Annexure III.docx",
+  "fields": [
+   "authorization_date",
+   "authorization_no",
+   "authorization_valid_till",
+   "certificate_number",
+   "current_owner",
+   "date_of_transaction",
+   "generated_by",
+   "letter_date",
+   "producer_name",
+   "quantity_in_tonnes",
+   "quantity_mt",
+   "recycler_name",
+   "registration_no",
+   "sno",
+   "unit_place",
+   "validity_years"
+  ],
+  "tables": {
+   "certificates": [
+    "sno",
+    "generated_by",
+    "current_owner",
+    "certificate_number",
+    "quantity_in_tonnes",
+    "date_of_transaction"
+   ]
+  }
+ },
+ {
+  "stream": "usedoil",
+  "pack": "consent",
+  "kind": "undertaking",
+  "file": "usedoil-consent-undertaking.docx",
+  "original": "Undertaking (Used Oil)- Annexure II.docx",
+  "fields": [
+   "cto_no",
+   "date_of_procurement",
+   "date_of_sales",
+   "fy_of_sales",
+   "hsn_code",
+   "invoice_number",
+   "letter_date",
+   "procurement_type",
+   "producer_name",
+   "quantity",
+   "quantity_mt",
+   "recycler_address",
+   "recycler_gstin",
+   "recycler_name",
+   "signatory_designation",
+   "signatory_name",
+   "sno"
+  ],
+  "tables": {
+   "purchases": [
+    "sno",
+    "date_of_procurement",
+    "procurement_type",
+    "hsn_code",
+    "quantity",
+    "invoice_number"
+   ],
+   "sales": [
+    "sno",
+    "fy_of_sales",
+    "date_of_sales",
+    "invoice_number",
+    "quantity"
+   ]
+  }
+ }
+]
