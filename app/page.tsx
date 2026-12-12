@@ -50,7 +50,7 @@ export default function Page() {
   const [keyInput, setKeyInput] = useState("");
   // No stream until the user picks one: reading the documents for the wrong stream wastes an AI call.
   const [stream, setStream] = useState<Stream | "">("");
-  const [pack, setPack] = useState<Pack>("contract");
+  const [pack, setPack] = useState<Pack | "">(""); // picked by hand too, before any AI call
   const [kinds, setKinds] = useState<Kind[]>(Object.keys(KINDS) as Kind[]);
   const [screenshots, setScreenshots] = useState<Screenshot[]>([]);
   const [files, setFiles] = useState<File[]>([]);
@@ -105,7 +105,7 @@ export default function Page() {
   const hasAiKey = Boolean(aiKey) || serverKey === true;
 
   const available = useMemo(
-    () => (stream ? kindsFor(stream, pack, fields.entity_type) : []),
+    () => (stream && pack ? kindsFor(stream, pack, fields.entity_type) : []),
     [stream, pack, fields.entity_type],
   );
   const chosen = kinds.filter((k) => available.includes(k));
@@ -165,7 +165,7 @@ export default function Page() {
   }
 
   async function readDocuments() {
-    if (!stream) return; // the button is disabled too: no AI call without a stream
+    if (!stream || !pack) return; // the button is disabled too: no AI call until both are chosen
     setError("");
     setDone("");
     if (uploadSize > MAX_UPLOAD) {
@@ -260,6 +260,7 @@ export default function Page() {
 
   function startOver() {
     setStream("");
+    setPack("");
     setFields(emptyFields());
     setTables(emptyTables());
     setScreenshots([]);
@@ -405,7 +406,8 @@ export default function Page() {
           </label>
           <label className="field grow">
             <span>Document set</span>
-            <select value={pack} onChange={(e) => setPack(e.target.value as Pack)}>
+            <select value={pack} onChange={(e) => setPack(e.target.value as Pack | "")} className={pack ? "" : "needs"}>
+              <option value="" disabled>Choose a document set…</option>
               {Object.entries(PACKS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
           </label>
@@ -457,10 +459,10 @@ export default function Page() {
           <span>Anything else (optional): paste the PO details or email text</span>
           <textarea rows={3} value={extraNotes} onChange={(e) => setExtraNotes(e.target.value)} />
         </label>
-        <button className="primary" onClick={readDocuments} disabled={busy !== "" || !stream || (files.length === 0 && !extraNotes.trim())}>
+        <button className="primary" onClick={readDocuments} disabled={busy !== "" || !stream || !pack || (files.length === 0 && !extraNotes.trim())}>
           {busy === "reading" ? "Reading documents… (up to a minute)" : "Read documents and fill the form"}
         </button>
-        {!stream && <p className="warn">Choose the waste stream in step 1 first.</p>}
+        {(!stream || !pack) && <p className="warn">Choose the {!stream && !pack ? "waste stream and document set" : !stream ? "waste stream" : "document set"} in step 1 first.</p>}
         {sources.length > 0 && (
           <ul className="muted">{sources.map((s, i) => <li key={i}>{s}</li>)}</ul>
         )}
@@ -571,7 +573,7 @@ export default function Page() {
       </section>
 
       <section className="card sticky">
-        <button className="primary" onClick={generate} disabled={busy !== "" || !stream || chosen.length === 0}>
+        <button className="primary" onClick={generate} disabled={busy !== "" || !stream || !pack || chosen.length === 0}>
           {busy === "generating" ? "Generating…" : `Generate ${chosen.length} document${chosen.length === 1 ? "" : "s"} (.docx in a .zip)`}
         </button>
         <button className="link" onClick={() => { saveDraft(); setSaved("Saved. The form comes back as it is if you refresh."); }} disabled={busy !== ""}>Save draft</button>
