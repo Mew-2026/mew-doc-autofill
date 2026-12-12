@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { FIELDS, KINDS, PACKS, STREAMS, TABLES, type Kind, type Pack, type Row, type Stream, type TableName } from "@/lib/fields";
+import type { Screenshot } from "@/lib/images";
+import { FIELDS, KINDS, PACKS, STREAMS, TABLES, kindsFor, type Kind, type Pack, type Row, type Stream, type TableName } from "@/lib/fields";
 
 const MAX_UPLOAD = 4.4 * 1024 * 1024; // Vercel function request limit is 4.5 MB
 const KEY_STORE = "mew-autofill-key";
@@ -9,40 +10,45 @@ const AI_KEY_STORE = "mew-anthropic-key"; // localStorage: stays on this compute
 
 // Which documents in a pack use which fields, so the form can say where each value goes.
 const USED_IN: Record<string, Kind[]> = {
-  recycler_name: ["contract", "consent-letter", "undertaking", "transfer-letter"],
+  recycler_name: ["contract", "consent-letter", "undertaking", "transfer-letter", "indemnity", "board-resolution", "authorisation-letter"],
   recycler_gstin: ["contract", "undertaking"],
-  recycler_address: ["contract", "undertaking"],
-  signatory_name: ["contract", "consent-letter", "undertaking"],
-  signatory_designation: ["contract", "consent-letter", "undertaking"],
+  recycler_address: ["contract", "undertaking", "authorisation-letter"],
+  entity_type: ["contract", "board-resolution", "authorisation-letter"],
+  recycler_pan: ["authorisation-letter"],
+  recycler_email: ["contract"],
+  signatory_name: ["contract", "consent-letter", "undertaking", "board-resolution", "authorisation-letter"],
+  signatory_designation: ["contract", "consent-letter", "undertaking", "authorisation-letter"],
   signatory_phone: ["contract", "consent-letter"],
   signatory_email: ["contract", "consent-letter"],
   authorization_no: ["consent-letter", "transfer-letter"],
-  unit_place: ["consent-letter", "transfer-letter"],
+  unit_place: ["consent-letter", "transfer-letter", "indemnity"],
   authorization_date: ["consent-letter", "transfer-letter"],
   authorization_valid_till: ["transfer-letter"],
   cto_no: ["undertaking"],
-  registration_no: ["consent-letter", "transfer-letter"],
+  registration_no: ["consent-letter", "transfer-letter", "indemnity"],
   registration_date: ["consent-letter"],
   validity_years: ["consent-letter", "transfer-letter"],
   capacity_mt: ["consent-letter"],
   available_credits_mt: ["consent-letter"],
-  producer_name: ["consent-letter", "undertaking", "transfer-letter"],
-  producer_address: ["undertaking"],
+  producer_name: ["consent-letter", "undertaking", "transfer-letter", "indemnity"],
+  producer_address: ["undertaking", "indemnity"],
+  transfer_date: ["indemnity"],
   quantity_mt: ["consent-letter", "undertaking", "transfer-letter"],
-  letter_date: ["consent-letter", "undertaking", "transfer-letter"],
+  letter_date: ["consent-letter", "undertaking", "transfer-letter", "indemnity", "authorisation-letter"],
   contract_day: ["contract"],
   contract_month: ["contract"],
 };
 
 const emptyFields = () => Object.fromEntries(FIELDS.map((f) => [f.key, ""])) as Record<string, string>;
-const emptyTables = () => ({ purchases: [], sales: [], certificates: [] }) as Record<TableName, Row[]>;
+const emptyTables = () => ({ purchases: [], sales: [], certificates: [], transactions: [] }) as Record<TableName, Row[]>;
 
 export default function Page() {
   const [key, setKey] = useState("");
   const [keyInput, setKeyInput] = useState("");
   const [stream, setStream] = useState<Stream>("battery");
   const [pack, setPack] = useState<Pack>("contract");
-  const [kinds, setKinds] = useState<Kind[]>(["contract", "consent-letter", "undertaking", "transfer-letter"]);
+  const [kinds, setKinds] = useState<Kind[]>(Object.keys(KINDS) as Kind[]);
+  const [screenshots, setScreenshots] = useState<Screenshot[]>([]);
   const [files, setFiles] = useState<File[]>([]);
   const [extraNotes, setExtraNotes] = useState("");
   const [fields, setFields] = useState<Record<string, string>>(emptyFields);
@@ -88,8 +94,8 @@ export default function Page() {
   const hasAiKey = Boolean(aiKey) || serverKey === true;
 
   const available = useMemo(
-    () => (Object.keys(KINDS) as Kind[]).filter((k) => !(pack === "consent" && k === "contract")),
-    [pack],
+    () => kindsFor(stream, pack),
+    [stream, pack],
   );
   const chosen = kinds.filter((k) => available.includes(k));
   const uploadSize = files.reduce((n, f) => n + f.size, 0);
@@ -185,6 +191,8 @@ export default function Page() {
       setFilledByAi((old) => new Set([...old, ...found]));
       setAiNotes(data.notes ?? []);
       setSources(data.sources ?? []);
+      const shots: Screenshot[] = data.screenshots ?? [];
+      if (shots.length) setScreenshots((old) => [...old, ...shots.filter((s) => !old.some((o) => o.name === s.name))]);
       setFiles([]);
       setDone(`Filled ${found.size} field${found.size === 1 ? "" : "s"} from the documents. Check them below before generating.`);
     } catch (e) {
@@ -197,12 +205,17 @@ export default function Page() {
   async function generate() {
     setError("");
     setDone("");
+    const shotBytes = chosen.includes("transfer-letter") ? screenshots.reduce((n, s) => n + s.data.length, 0) : 0;
+    if (shotBytes > 3.8 * 1024 * 1024) {
+      setError("The Annexure III screenshots are too large to send together. Remove some below and try again.");
+      return;
+    }
     setBusy("generating");
     try {
       const res = await call("/api/generate", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ stream, pack, kinds: chosen, fields, tables }),
+        body: JSON.stringify({ stream, pack, kinds: chosen, fields, tables, screenshots: chosen.includes("transfer-letter") ? screenshots : [] }),
       });
       const blob = await res.blob();
       const cd = res.headers.get("content-disposition") ?? "";
@@ -228,6 +241,7 @@ export default function Page() {
   function startOver() {
     setFields(emptyFields());
     setTables(emptyTables());
+    setScreenshots([]);
     setAiNotes([]);
     setSources([]);
     setFilledByAi(new Set());
@@ -256,6 +270,7 @@ export default function Page() {
   const needsTables: TableName[] = [
     ...(chosen.includes("undertaking") ? (["purchases", "sales"] as TableName[]) : []),
     ...(chosen.includes("transfer-letter") ? (["certificates"] as TableName[]) : []),
+    ...(chosen.includes("transfer-letter") && stream === "usedoil" && pack === "contract" ? (["transactions"] as TableName[]) : []),
   ];
 
   return (
@@ -428,6 +443,23 @@ export default function Page() {
             </fieldset>
           );
         })}
+        {chosen.includes("transfer-letter") && stream === "usedoil" && pack === "contract" && (
+          <fieldset>
+            <legend>Annexure III screenshots (pasted into the Transfer Letter)</legend>
+            {screenshots.length === 0 ? (
+              <p className="muted">None yet. Upload the portal transfer screenshots in step 2 and the AI picks them out.</p>
+            ) : (
+              <ul className="files">
+                {screenshots.map((s, i) => (
+                  <li key={s.name}>
+                    {i + 1}. {s.name.split("/").pop()}{" "}
+                    <button className="link" onClick={() => setScreenshots(screenshots.filter((x) => x.name !== s.name))}>remove</button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </fieldset>
+        )}
       </section>
 
       <section className="card sticky">

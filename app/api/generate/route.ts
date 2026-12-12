@@ -1,19 +1,21 @@
 import { checkAccess } from "@/lib/auth";
 import { fillPack } from "@/lib/fill";
+import type { Screenshot } from "@/lib/images";
 import { KINDS, PACKS, STREAMS, type FillData, type Kind, type Pack, type Stream } from "@/lib/fields";
 
 export const runtime = "nodejs";
 
 /**
  * POST application/json
- *   { stream, pack: "contract" | "consent", kinds?: [...], fields: {...}, tables?: {...} }
+ *   { stream, pack: "contract" | "consent", kinds?: [...], fields: {...}, tables?: {...},
+ *     screenshots?: [{ name, type, data (base64) }] }   portal screenshots for the Transfer Letter
  * -> a .zip of the filled .docx files
  */
 export async function POST(req: Request) {
   const denied = checkAccess(req);
   if (denied) return denied;
 
-  let body: { stream?: string; pack?: string; kinds?: string[]; fields?: Record<string, unknown>; tables?: FillData["tables"] };
+  let body: { stream?: string; pack?: string; kinds?: string[]; fields?: Record<string, unknown>; tables?: FillData["tables"]; screenshots?: Screenshot[] };
   try {
     body = await req.json();
   } catch {
@@ -28,7 +30,7 @@ export async function POST(req: Request) {
   for (const [k, v] of Object.entries(body.fields ?? {})) if (v != null) fields[k] = String(v);
 
   try {
-    const { buf, name } = fillPack(stream as Stream, pack as Pack, { fields, tables: body.tables ?? {} }, kinds?.length ? kinds : undefined);
+    const { buf, name } = fillPack(stream as Stream, pack as Pack, { fields, tables: body.tables ?? {} }, kinds?.length ? kinds : undefined, (body.screenshots ?? []).filter((s) => s && typeof s.data === "string").slice(0, 12));
     return new Response(new Uint8Array(buf), {
       headers: {
         "content-type": "application/zip",

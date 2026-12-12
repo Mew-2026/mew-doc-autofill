@@ -915,130 +915,6 @@
  },
  {
   "stream": "usedoil",
-  "pack": "contract",
-  "kind": "contract",
-  "file": "usedoil-contract-contract.docx",
-  "original": "1. EPR CREDIT TRANSFER DOCUMENT Used Oil.docx",
-  "fields": [
-   "contract_day",
-   "contract_month",
-   "recycler_address",
-   "recycler_gstin",
-   "recycler_name",
-   "signatory_designation",
-   "signatory_email",
-   "signatory_name",
-   "signatory_phone"
-  ],
-  "tables": {}
- },
- {
-  "stream": "usedoil",
-  "pack": "contract",
-  "kind": "consent-letter",
-  "file": "usedoil-contract-consent-letter.docx",
-  "original": "Consent Letter (Used Oil) - Annexure I.docx",
-  "fields": [
-   "authorization_date",
-   "authorization_no",
-   "available_credits_mt",
-   "capacity_mt",
-   "letter_date",
-   "producer_name",
-   "quantity_mt",
-   "recycler_name",
-   "registration_date",
-   "registration_no",
-   "signatory_designation",
-   "signatory_email",
-   "signatory_name",
-   "signatory_phone",
-   "unit_place",
-   "validity_years"
-  ],
-  "tables": {}
- },
- {
-  "stream": "usedoil",
-  "pack": "contract",
-  "kind": "transfer-letter",
-  "file": "usedoil-contract-transfer-letter.docx",
-  "original": "Transfer Letter (Used Oil) - Annexure III.docx",
-  "fields": [
-   "authorization_date",
-   "authorization_no",
-   "authorization_valid_till",
-   "certificate_number",
-   "current_owner",
-   "date_of_transaction",
-   "generated_by",
-   "letter_date",
-   "producer_name",
-   "quantity_in_tonnes",
-   "quantity_mt",
-   "recycler_name",
-   "registration_no",
-   "sno",
-   "unit_place",
-   "validity_years"
-  ],
-  "tables": {
-   "certificates": [
-    "sno",
-    "generated_by",
-    "current_owner",
-    "certificate_number",
-    "quantity_in_tonnes",
-    "date_of_transaction"
-   ]
-  }
- },
- {
-  "stream": "usedoil",
-  "pack": "contract",
-  "kind": "undertaking",
-  "file": "usedoil-contract-undertaking.docx",
-  "original": "Undertaking (Used Oil)- Annexure II.docx",
-  "fields": [
-   "cto_no",
-   "date_of_procurement",
-   "date_of_sales",
-   "fy_of_sales",
-   "hsn_code",
-   "invoice_number",
-   "letter_date",
-   "procurement_type",
-   "producer_address",
-   "producer_name",
-   "quantity",
-   "quantity_mt",
-   "recycler_address",
-   "recycler_gstin",
-   "recycler_name",
-   "signatory_designation",
-   "signatory_name",
-   "sno"
-  ],
-  "tables": {
-   "purchases": [
-    "sno",
-    "date_of_procurement",
-    "procurement_type",
-    "hsn_code",
-    "quantity",
-    "invoice_number"
-   ],
-   "sales": [
-    "sno",
-    "fy_of_sales",
-    "date_of_sales",
-    "invoice_number",
-    "quantity"
-   ]
-  }
- },
- {
-  "stream": "usedoil",
   "pack": "consent",
   "kind": "consent-letter",
   "file": "usedoil-consent-consent-letter.docx",
@@ -1141,5 +1017,182 @@
     "quantity"
    ]
   }
+ },
+ {
+  "stream": "usedoil",
+  "pack": "contract",
+  "kind": "consent-letter",
+  "file": "usedoil-contract-consent-letter.docx",
+  "original": "Consent Letter (Used Oil) - Annexure I.docx",
+  "fields": [
+   "authorization_date",
+   "authorization_no",
+   "available_credits_mt",
+   "capacity_mt",
+   "letter_date",
+   "producer_name",
+   "quantity_mt",
+   "recycler_name",
+   "registration_date",
+   "registration_no",
+   "signatory_designation",
+   "signatory_email",
+   "signatory_name",
+   "signatory_phone",
+   "unit_place",
+   "validity_years"
+  ],
+  "tables": {}
+ },
+ {
+  "stream": "usedoil",
+  "pack": "contract",
+  "kind": "contract",
+  "file": "usedoil-contract-contract.docx",
+  "original": "EPR CREDIT TRANSFER DOCUMENT, FINAL.docx",
+  "fields": [
+   "contract_day",
+   "contract_month",
+   "entity_type",
+   "recycler_address",
+   "recycler_email",
+   "recycler_gstin",
+   "recycler_name",
+   "signatory_designation",
+   "signatory_name",
+   "signatory_phone"
+  ],
+  "tables": {}
+ },
+ {
+  "stream": "usedoil",
+  "pack": "contract",
+  "kind": "undertaking",
+  "file": "usedoil-contract-undertaking.docx",
+  "original": "Undertaking (Used Oil)- Annexure II.docx",
+  "fields": [
+   "cto_no",
+   "letter_date",
+   "producer_address",
+   "producer_name",
+   "quantity_mt",
+   "recycler_address",
+   "recycler_gstin",
+   "recycler_name",
+   "signatory_designation",
+   "signatory_name"
+  ],
+  "tables": {
+   "purchases": [
+    "sno",
+    "date_of_procurement",
+    "material_type",
+    "quantity",
+    "invoice_number"
+   ],
+   "sales": [
+    "sno",
+    "fy_of_sales",
+    "date_of_sales",
+    "invoice_number",
+    "quantity"
+   ]
+  }
+ },
+ {
+  "stream": "usedoil",
+  "pack": "contract",
+  "kind": "transfer-letter",
+  "file": "usedoil-contract-transfer-letter.docx",
+  "original": "Transfer Letter (Used Oil) - Annexure III.docx",
+  "fields": [
+   "authorization_date",
+   "authorization_no",
+   "authorization_valid_till",
+   "letter_date",
+   "producer_name",
+   "quantity_mt",
+   "recycler_name",
+   "registration_no",
+   "unit_place",
+   "validity_years"
+  ],
+  "tables": {
+   "transactions": [
+    "sno",
+    "date_of_transaction",
+    "transaction_id",
+    "transfer_to",
+    "value_kg"
+   ],
+   "certificates": [
+    "sno",
+    "date_of_transaction",
+    "certificate_number",
+    "generated_by",
+    "current_owner",
+    "certificate_value"
+   ]
+  }
+ },
+ {
+  "stream": "usedoil",
+  "pack": "contract",
+  "kind": "indemnity",
+  "file": "usedoil-contract-indemnity.docx",
+  "original": "Indemnity (1).docx",
+  "fields": [
+   "letter_date",
+   "producer_address",
+   "producer_name",
+   "recycler_name",
+   "registration_no",
+   "transfer_date",
+   "unit_place"
+  ],
+  "tables": {}
+ },
+ {
+  "stream": "usedoil",
+  "pack": "contract",
+  "kind": "authorisation-letter",
+  "file": "usedoil-contract-auth-letter-partner.docx",
+  "original": "Authorisation Letter - Partnership firm.docx",
+  "fields": [
+   "letter_date",
+   "recycler_address",
+   "recycler_name",
+   "recycler_pan",
+   "signatory_designation",
+   "signatory_name"
+  ],
+  "tables": {},
+  "entity": "partnership"
+ },
+ {
+  "stream": "usedoil",
+  "pack": "contract",
+  "kind": "board-resolution",
+  "file": "usedoil-contract-board-res-partner.docx",
+  "original": "Board Resolution (only if Partnership or Company).doc",
+  "fields": [
+   "recycler_name",
+   "signatory_name"
+  ],
+  "tables": {},
+  "entity": "partnership"
+ },
+ {
+  "stream": "usedoil",
+  "pack": "contract",
+  "kind": "board-resolution",
+  "file": "usedoil-contract-board-res-company.docx",
+  "original": "Board Resolution (only if Partnership or Company).doc",
+  "fields": [
+   "recycler_name",
+   "signatory_name"
+  ],
+  "tables": {},
+  "entity": "company"
  }
 ]

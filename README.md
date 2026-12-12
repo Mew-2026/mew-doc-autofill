@@ -98,3 +98,11 @@ npm run test:fill
 `tag_templates.py` accepts tracked changes, tags the blanks and lists any blank it could not map.
 `test:fill` fills every template with sample data and fails if a tag or blank is left over.
 You can also edit a template directly in Word: type `{recycler_name}` etc. where a value should go.
+
+## Used-oil contract pack
+
+The used-oil contract pack follows the team's own hand-filled set: Consent Letter, Contract, Undertaking,
+Transfer Letter (with the portal transfer screenshots pasted into Annexure III), Indemnity, and, by entity type,
+a Board Resolution (partnership/LLP or company) and an Authorisation Letter (partnership/LLP).
+Letter dates are DD/MM/YYYY; table dates DD-MM-YYYY. Producer addresses MEW already knows live in `lib/producers.ts`.
+

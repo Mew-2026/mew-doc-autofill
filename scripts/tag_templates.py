@@ -8,7 +8,6 @@ import os, re, sys, json, copy
 from docx import Document
 from docx.oxml.ns import qn
 
-SRC, OUT = sys.argv[1], sys.argv[2]
 
 STREAMS = {"battery": "battery", "e waste": "ewaste", "plastic": "plastic", "tyre": "tyre", "used oil": "usedoil"}
 PACKS = {"agreement": "contract", "Consent if no agrement": "consent"}
@@ -213,7 +212,7 @@ def loop_tables(doc, log):
         log.setdefault("tables", {}).setdefault(name, cols)
 
 
-def main():
+def main(SRC, OUT):
     report = {}
     manifest = []
     for root, _, files in os.walk(SRC):
@@ -264,4 +263,5 @@ def main():
     print("docs:", len(manifest))
 
 
-main()
+if __name__ == "__main__":
+    main(sys.argv[1], sys.argv[2])

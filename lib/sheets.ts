@@ -26,13 +26,13 @@ function tidyNumber(s: string) {
   return String(Number(Number(s).toFixed(3)));
 }
 
-/** Indian financial year of a DD-MM-YYYY date: 15-01-2026 -> "2025-26". */
+/** Indian financial year of a DD-MM-YYYY date: 15-01-2026 -> "2025-2026" (as the team writes it). */
 export function financialYear(date: string) {
   const m = date.match(/^(\d{2})-(\d{2})-(\d{4})/);
   if (!m) return "";
   const y = Number(m[3]);
   const start = Number(m[2]) >= 4 ? y : y - 1;
-  return `${start}-${String((start + 1) % 100).padStart(2, "0")}`;
+  return `${start}-${start + 1}`;
 }
 
 function cellValue(raw: string, column: string, unit: string) {
@@ -41,6 +41,13 @@ function cellValue(raw: string, column: string, unit: string) {
   if (DATE_COLUMNS.has(column) && /^\d{5}(\.\d+)?$/.test(v)) return excelDate(Number(v));
   if (unit === "kg_to_tonnes" && /^-?[\d.]+$/.test(v)) return String(Number((Number(v) / 1000).toFixed(3)));
   return tidyNumber(v);
+}
+
+/** Certificates carry both the portal value in KG and the same in tonnes; fill whichever is missing. */
+export function fillCertificateUnits(row: Row) {
+  const n = (s?: string) => (s && /^-?[\d.]+$/.test(s) ? Number(s) : NaN);
+  if (!row.certificate_value && !isNaN(n(row.quantity_in_tonnes))) row.certificate_value = String(Number((n(row.quantity_in_tonnes) * 1000).toFixed(3)));
+  if (!row.quantity_in_tonnes && !isNaN(n(row.certificate_value))) row.quantity_in_tonnes = String(Number((n(row.certificate_value) / 1000).toFixed(3)));
 }
 
 export function applySheetMap(map: SheetMap, sheet: Sheet): Row[] {
@@ -63,6 +70,7 @@ export function applySheetMap(map: SheetMap, sheet: Sheet): Row[] {
     }
     if (!sourced.some((c) => row[c.column])) continue;
     if (map.table === "sales" && !row.fy_of_sales && row.date_of_sales) row.fy_of_sales = financialYear(row.date_of_sales);
+    if (map.table === "certificates") fillCertificateUnits(row);
     out.push(row);
   }
   return out;
