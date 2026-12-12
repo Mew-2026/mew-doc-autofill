@@ -12,17 +12,11 @@ export const MODEL = "claude-opus-5-5";
 
 const TABLE_NAMES = Object.keys(TABLES) as [TableName, ...TableName[]];
 
-// Every field is a required string ("" when the documents don't say), as structured outputs need.
-const fieldShape = Object.fromEntries(FIELDS.map((f) => [f.key, z.string()]));
-const tableShape = Object.fromEntries(
-  Object.entries(TABLES).map(([name, t]) => [
-    name,
-    z.array(z.object(Object.fromEntries(Object.keys(t.columns).map((c) => [c, z.string()])))),
-  ]),
-);
+// Kept small on purpose: one property per field or column makes the structured-output grammar too large
+// for the API, so fields and table cells come back as key/value lists and code turns them into objects.
 const Extraction = z.object({
-  fields: z.object(fieldShape),
-  tables: z.object(tableShape),
+  fields: z.array(z.object({ key: z.string(), value: z.string() })),
+  table_rows: z.array(z.object({ table: z.enum(TABLE_NAMES), cells: z.array(z.object({ column: z.string(), value: z.string() })) })),
   sheet_maps: z.array(
     z.object({
       file: z.string(),
@@ -83,10 +77,10 @@ function system(stream: Stream) {
     .join("\n");
   return `You read documents for MEW Consultants, an EPR (Extended Producer Responsibility) consultancy in India that buys EPR credits from CPCB-registered recyclers and has them transferred to producers. The team uploads a recycler's documents (GST certificate, SPCB Consent to Operate / authorization, CPCB EPR portal registration, purchase orders, emails, EPR portal screenshots and exports, purchase and sales registers) and you pull out the details needed to fill MEW's ${STREAMS[stream]} EPR credit transfer agreement, consent letter, undertaking and transfer letter.
 
-Fields to fill:
+Fields to fill (answer as a list of {key, value}; leave out fields no document states):
 ${fieldList}
 
-Tables to fill (one row per line item):
+Tables to fill (one row per line item; answer each row as table_rows: {table, cells: [{column, value}]}):
 ${tableList}
 
 Rules:
@@ -110,7 +104,7 @@ Rules:
 - sales: for Used Oil, quantity is the EPR certificate quantity generated against each sale (a "Certificate Generated" column) when the sheet has one; otherwise the quantity sold.
 - transactions: the portal's transfer transactions for this transfer (date, transaction ID, transfer to, total value in KG), from a transaction sheet or the "Transfer Transactions" screenshot.
 - annexure_screenshots: the exact document names of the uploaded EPR portal screenshots that show this transfer (the transfer transactions list, then the transferred certificate lists in page order). They are pasted into the Transfer Letter's Annexure III. Leave out other screenshots (dashboard balances, authorised person, facility details).
-- Use tables only for line items in PDFs, images and text (e.g. a portal screenshot listing certificates), and only when no spreadsheet already covers that table.
+- Use table_rows only for line items in PDFs, images and text (e.g. a portal screenshot listing certificates), and only when no spreadsheet already covers that table.
 - In notes, list briefly: values that conflict between documents (and which one you used), values you could not read clearly, required values that no document gives, and documents that look expired, name a different company or seem to have been issued for something else. Keep notes empty when there is nothing to flag.`;
 }
 
@@ -168,7 +162,13 @@ export async function extractFields(
   if (!parsed) throw new Error("Could not read a structured answer from the model.");
 
   // Rows from spreadsheets replace whatever the model typed for the same table.
-  const tables = parsed.tables as Record<TableName, Row[]>;
+  const tables = {} as Record<TableName, Row[]>;
+  for (const r of parsed.table_rows) {
+    const allowed = TABLES[r.table].columns as Record<string, string>;
+    const row: Row = {};
+    for (const c of r.cells) if (c.column in allowed && c.value.trim()) row[c.column] = c.value.trim();
+    if (Object.keys(row).length) (tables[r.table] ??= []).push(row);
+  }
   const fromSheets: Partial<Record<TableName, Row[]>> = {};
   const sources: string[] = [];
   for (const map of parsed.sheet_maps as SheetMap[]) {
@@ -189,7 +189,8 @@ export async function extractFields(
     notes.push(`Left out ${noInvoice.length} purchase row(s) with no invoice number: ${noInvoice.map((r) => `${r.date_of_procurement || "?"} ${r.quantity || "?"} MT`).join("; ")}. Add them back below if their invoices are found.`);
   }
 
-  const fields = parsed.fields as Record<string, string>;
+  const fields: Record<string, string> = Object.fromEntries(FIELDS.map((f) => [f.key, ""]));
+  for (const { key, value } of parsed.fields) if (key in fields && value.trim() && !fields[key]) fields[key] = value.trim();
   if (!fields.producer_address && fields.producer_name) fields.producer_address = producerAddress(fields.producer_name);
 
   // Hand back the chosen screenshots so the browser can send them with the generate request.
