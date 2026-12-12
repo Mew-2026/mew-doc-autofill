@@ -22,8 +22,12 @@ RULES = [
     # producer
     (rf"To,\s*The Authorized Representative,\s*{P}\s*\[Registered Address\]",
      "To,\nThe Authorized Representative,\n{producer_name}\n{producer_address}"),
+    # used oil: "To," is its own paragraph, so the rule above doesn't match
+    (rf"(The Authorized Representative,)\s*{P}\s*\[Registered Address\]",
+     r"\1 {producer_name}, {producer_address}"),
     (rf"(?:{B})?\s*{P}", "{producer_name}"),
     # recycler identity
+    (r"We,\s*\[Recycler Name\]", "We, {recycler_name}"),
     (rf"{B}\s*[\(\[]\s*Recycler(?:’s|'s)?(?: Name)?\s*[\)\]]", "{recycler_name}"),
     (rf"{B}\s*Recycler Name", "{recycler_name}"),
     (rf"For\s*{B}\s*\(Recycler Name\)", "For {recycler_name}"),

@@ -5,6 +5,7 @@ import { FIELDS, KINDS, PACKS, STREAMS, TABLES, type Kind, type Pack, type Row, 
 
 const MAX_UPLOAD = 4.4 * 1024 * 1024; // Vercel function request limit is 4.5 MB
 const KEY_STORE = "mew-autofill-key";
+const AI_KEY_STORE = "mew-anthropic-key"; // localStorage: stays on this computer until removed
 
 // Which documents in a pack use which fields, so the form can say where each value goes.
 const USED_IN: Record<string, Kind[]> = {
@@ -50,12 +51,19 @@ export default function Page() {
   const [filledByAi, setFilledByAi] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState<"" | "reading" | "generating">("");
   const [error, setError] = useState("");
+  const [sources, setSources] = useState<string[]>([]);
+  const [aiKey, setAiKey] = useState("");
+  const [aiKeyInput, setAiKeyInput] = useState("");
+  const [serverKey, setServerKey] = useState<boolean | null>(null);
+  const [showSettings, setShowSettings] = useState(false);
+  const [keyCheck, setKeyCheck] = useState<{ ok: boolean; text: string } | null>(null);
   const [done, setDone] = useState("");
   const drop = useRef<HTMLLabelElement>(null);
 
   // Saved access key, and values a CRM can pass in the link: ?stream=battery&pack=consent&recycler_name=...
   useEffect(() => {
     setKey(sessionStorage.getItem(KEY_STORE) ?? "");
+    setAiKey(localStorage.getItem(AI_KEY_STORE) ?? "");
     const q = new URLSearchParams(window.location.search);
     const s = q.get("stream");
     if (s && s in STREAMS) setStream(s as Stream);
@@ -68,6 +76,16 @@ export default function Page() {
     }
     if (Object.keys(pre).length) setFields((old) => ({ ...old, ...pre }));
   }, []);
+
+  // Once logged in, ask whether the server already has an Anthropic key.
+  useEffect(() => {
+    if (!key) return;
+    fetch("/api/ai-key", { headers: { authorization: `Bearer ${key}` } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setServerKey(d ? Boolean(d.serverKey) : null))
+      .catch(() => setServerKey(null));
+  }, [key]);
+  const hasAiKey = Boolean(aiKey) || serverKey === true;
 
   const available = useMemo(
     () => (Object.keys(KINDS) as Kind[]).filter((k) => !(pack === "consent" && k === "contract")),
@@ -82,13 +100,41 @@ export default function Page() {
     setKey(keyInput.trim());
   }
 
+  function saveAiKey(e: React.FormEvent) {
+    e.preventDefault();
+    const k = aiKeyInput.trim();
+    localStorage.setItem(AI_KEY_STORE, k);
+    setAiKey(k);
+    setAiKeyInput("");
+    setKeyCheck(null);
+  }
+
+  function removeAiKey() {
+    localStorage.removeItem(AI_KEY_STORE);
+    setAiKey("");
+    setKeyCheck(null);
+  }
+
+  async function testAiKey() {
+    setKeyCheck({ ok: true, text: "Checking…" });
+    try {
+      const res = await call("/api/ai-key", { method: "POST" });
+      const d = await res.json();
+      setKeyCheck({ ok: true, text: `Works (using the key ${d.using === "browser" ? "saved in this browser" : "set on the server"}).` });
+    } catch (e) {
+      setKeyCheck({ ok: false, text: e instanceof Error ? e.message : String(e) });
+    }
+  }
+
   function addFiles(list: FileList | null) {
     if (!list) return;
     setFiles((old) => [...old, ...Array.from(list)]);
   }
 
   async function call(path: string, init: RequestInit) {
-    const res = await fetch(path, { ...init, headers: { ...(init.headers ?? {}), authorization: `Bearer ${key}` } });
+    const headers: Record<string, string> = { ...((init.headers as Record<string, string>) ?? {}), authorization: `Bearer ${key}` };
+    if (aiKey) headers["x-anthropic-key"] = aiKey;
+    const res = await fetch(path, { ...init, headers });
     if (res.status === 401) {
       sessionStorage.removeItem(KEY_STORE);
       setKey("");
@@ -138,6 +184,7 @@ export default function Page() {
       });
       setFilledByAi((old) => new Set([...old, ...found]));
       setAiNotes(data.notes ?? []);
+      setSources(data.sources ?? []);
       setFiles([]);
       setDone(`Filled ${found.size} field${found.size === 1 ? "" : "s"} from the documents. Check them below before generating.`);
     } catch (e) {
@@ -182,6 +229,7 @@ export default function Page() {
     setFields(emptyFields());
     setTables(emptyTables());
     setAiNotes([]);
+    setSources([]);
     setFilledByAi(new Set());
     setFiles([]);
     setExtraNotes("");
@@ -214,8 +262,39 @@ export default function Page() {
     <main>
       <header className="top">
         <h1>MEW Document Auto-fill</h1>
-        <button className="link" onClick={startOver}>Start over</button>
+        <div>
+          <button className="link" onClick={() => setShowSettings((v) => !v)}>AI settings</button>
+          {" · "}
+          <button className="link" onClick={startOver}>Start over</button>
+        </div>
       </header>
+
+      {showSettings && (
+        <section className="card">
+          <h2>AI settings</h2>
+          <p className="muted">
+            Reading documents uses Claude through your Anthropic API key (console.anthropic.com → API Keys). A key saved here stays in
+            this browser on this computer only, and is sent with each reading request. If your developer sets ANTHROPIC_API_KEY on the
+            server, nobody needs to save one here.
+          </p>
+          <p>
+            Server key: <strong>{serverKey === null ? "unknown" : serverKey ? "set" : "not set"}</strong>
+            {" · "}This browser: <strong>{aiKey ? `saved (…${aiKey.slice(-4)})` : "none"}</strong>
+          </p>
+          <form onSubmit={saveAiKey} className="row">
+            <label className="field grow">
+              <span>{aiKey ? "Replace the saved key" : "Anthropic API key"}</span>
+              <input type="password" autoComplete="off" placeholder="sk-ant-…" value={aiKeyInput} onChange={(e) => setAiKeyInput(e.target.value)} />
+            </label>
+            <button className="primary" disabled={!aiKeyInput.trim()}>Save</button>
+          </form>
+          <p>
+            <button className="link" onClick={testAiKey} disabled={!hasAiKey}>Test the key</button>
+            {aiKey && <>{" · "}<button className="link" onClick={removeAiKey}>Remove the saved key</button></>}
+          </p>
+          {keyCheck && <p className={keyCheck.ok ? "ok" : "error"}>{keyCheck.text}</p>}
+        </section>
+      )}
 
       <section className="card">
         <h2>1. What are you preparing?</h2>
@@ -249,7 +328,12 @@ export default function Page() {
 
       <section className="card">
         <h2>2. Upload the recycler&apos;s documents</h2>
-        <p className="muted">GST certificate, CTO / SPCB authorization, CPCB EPR registration, the purchase order or email, portal transfer screenshots, purchase and sales invoices. PDF or images. You can read several batches; each batch only fills empty fields.</p>
+        <p className="muted">GST certificate, CTO / SPCB authorization, CPCB EPR registration, the purchase order or email, portal transfer screenshots, purchase and sales registers. PDF, images, Excel (.xlsx), or the client&apos;s .zip as it is. Up to 4.4 MB at a time; you can read several batches, and each batch only fills empty fields.</p>
+        {!hasAiKey && serverKey !== null && (
+          <p className="warn">
+            Add the Anthropic API key first: <button className="link" onClick={() => setShowSettings(true)}>open AI settings</button>.
+          </p>
+        )}
         <label
           ref={drop}
           className="drop"
@@ -257,7 +341,7 @@ export default function Page() {
           onDragLeave={() => drop.current?.classList.remove("over")}
           onDrop={(e) => { e.preventDefault(); drop.current?.classList.remove("over"); addFiles(e.dataTransfer.files); }}
         >
-          <input type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.eml" onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
+          <input type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.xlsx,.csv,.txt,.eml,.zip" onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
           Drop files here or click to choose
         </label>
         {files.length > 0 && (
@@ -278,6 +362,9 @@ export default function Page() {
         <button className="primary" onClick={readDocuments} disabled={busy !== "" || (files.length === 0 && !extraNotes.trim())}>
           {busy === "reading" ? "Reading documents… (up to a minute)" : "Read documents and fill the form"}
         </button>
+        {sources.length > 0 && (
+          <ul className="muted">{sources.map((s, i) => <li key={i}>{s}</li>)}</ul>
+        )}
         {aiNotes.length > 0 && (
           <div className="notes">
             <strong>Check these:</strong>

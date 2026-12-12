@@ -15,7 +15,7 @@ Fields with no value print as `__________` so they can still be filled by hand.
 
 ## Using it
 
-Open the site, enter the team access key, pick the waste stream and document set, drop in the
+Open the site, enter the team access key (first time only: add the Anthropic key under **AI settings**), pick the waste stream and document set, drop in the
 documents, press **Read documents**, check the highlighted values, press **Generate**.
 
 ## Connecting the CRM
@@ -35,7 +35,7 @@ Any field key below can go in the link. The team then uploads documents, checks,
 | Part | Value |
 |---|---|
 | `stream` | `battery` \| `ewaste` \| `plastic` \| `tyre` \| `usedoil` |
-| `files` | one or more PDF / PNG / JPG / WEBP / TXT files (repeat the part); 4.5 MB per request in total |
+| `files` | one or more PDF / PNG / JPG / WEBP / XLSX / TXT files, or a .zip of them (repeat the part); 4.5 MB per request in total |
 | `notes` | optional text, e.g. a pasted email |
 
 Returns `{ "fields": {...}, "tables": {...}, "notes": ["things to check"] }`. Empty string = not found.
@@ -74,11 +74,16 @@ Returns `{ "fields": {...}, "tables": {...}, "notes": ["things to check"] }`. Em
 
 Environment variables:
 
-- `ANTHROPIC_API_KEY` — from console.anthropic.com; used only by `/api/extract`.
+- `ANTHROPIC_API_KEY` — from console.anthropic.com; used only by `/api/extract`. Optional: without it, each
+  browser can save a key under **AI settings** in the app (kept in that browser), and API callers can send
+  it per request in an `x-anthropic-key` header.
 - `APP_ACCESS_KEY` — any long random string; share it with the team and the CRM.
 
 Reading uses Claude Opus 5.5 with server-side fallback turned on, so a request the model declines
 is retried on a fallback model instead of failing.
+
+Spreadsheets are not retyped by the AI: it picks which columns hold the purchase, sales or certificate
+data, and the app copies every row (Excel dates converted, KG certificate values turned into tonnes).
 
 ## Changing a format
 
