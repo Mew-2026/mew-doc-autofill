@@ -3,6 +3,7 @@
 export const PRODUCER_ADDRESSES: Record<string, string> = {
   "GS CALTEX INDIA PRIVATE LIMITED":
     "UNIT NO 1011-1012 A WING 10TH FLOOR KANAKIAWALL STREET ANDHERI KURLA ROAD ANDHERI EAST",
+  "SAVITA OIL TECHNOLOGIES LIMITED": "66/67, Nariman Bhavan, Nariman Point, Mumbai",
 };
 
 const norm = (s: string) =>

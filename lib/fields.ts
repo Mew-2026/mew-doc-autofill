@@ -24,20 +24,34 @@ export const KINDS = {
   indemnity: "Indemnity",
   "board-resolution": "Board Resolution (partnership / company only)",
   "authorisation-letter": "Authorisation Letter (partnership only)",
+  declaration: "Declaration (proprietorship only)",
 } as const;
 export type Kind = keyof typeof KINDS;
 
 // The extra documents come from the team's own used-oil pack; other streams don't have them yet.
-const TEAM_PACK_KINDS: Kind[] = ["indemnity", "board-resolution", "authorisation-letter"];
-export function kindsFor(stream: Stream, pack: Pack): Kind[] {
+const TEAM_PACK_KINDS: Kind[] = ["indemnity", "board-resolution", "authorisation-letter", "declaration"];
+// Documents that only some kinds of recycler need.
+export const ENTITY_KINDS: Partial<Record<Kind, ("partnership" | "company" | "proprietorship")[]>> = {
+  "board-resolution": ["partnership", "company"],
+  "authorisation-letter": ["partnership"],
+  declaration: ["proprietorship"],
+};
+
+/** Documents on offer for a stream and pack; with an entity type, only those that entity needs. */
+export function kindsFor(stream: Stream, pack: Pack, entityType = ""): Kind[] {
+  const entity = entityKind(entityType);
   return (Object.keys(KINDS) as Kind[]).filter(
-    (k) => !(pack === "consent" && k === "contract") && (!TEAM_PACK_KINDS.includes(k) || (stream === "usedoil" && pack === "contract")),
+    (k) =>
+      !(pack === "consent" && k === "contract") &&
+      (!TEAM_PACK_KINDS.includes(k) || (stream === "usedoil" && pack === "contract")) &&
+      (!entity || !ENTITY_KINDS[k] || ENTITY_KINDS[k]!.includes(entity)),
   );
 }
 
 /** Which board resolution / authorisation letter applies: from the entity type. */
-export function entityKind(entityType: string): "partnership" | "company" | "" {
+export function entityKind(entityType: string): "partnership" | "company" | "proprietorship" | "" {
   const t = entityType.toLowerCase();
+  if (/propriet/.test(t)) return "proprietorship";
   if (/partnership|llp/.test(t)) return "partnership";
   if (/company|limited|ltd/.test(t)) return "company";
   return "";
@@ -51,6 +65,7 @@ export const FIELDS: FieldDef[] = [
   { key: "recycler_gstin", label: "Recycler GSTIN", hint: "15-character GSTIN", group: "Recycler" },
   { key: "recycler_address", label: "Recycler registered address", hint: "Principal place of business from the GST certificate", group: "Recycler" },
   { key: "entity_type", label: "Type of entity", hint: "e.g. Proprietorship Firm, Partnership Firm, Limited Liability Partnership, Private Limited Company", group: "Recycler" },
+  { key: "proprietor_name", label: "Proprietor name", hint: "Proprietorships only: the proprietor from the GST certificate, in Title Case", group: "Recycler" },
   { key: "recycler_pan", label: "Recycler PAN", hint: "Characters 3 to 12 of the GSTIN if no PAN card is given", group: "Recycler" },
   { key: "recycler_email", label: "Recycler company email", hint: "Company email for contract notices; the signatory's email if there is none", group: "Recycler" },
   { key: "signatory_name", label: "Authorised signatory name", hint: "Person signing for the recycler, in Title Case (e.g. Gaurav Agarwal)", group: "Recycler" },

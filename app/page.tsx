@@ -1,22 +1,25 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { fieldDefaults } from "@/lib/defaults";
 import type { Screenshot } from "@/lib/images";
 import { FIELDS, KINDS, PACKS, STREAMS, TABLES, kindsFor, type Kind, type Pack, type Row, type Stream, type TableName } from "@/lib/fields";
 
 const MAX_UPLOAD = 4.4 * 1024 * 1024; // Vercel function request limit is 4.5 MB
 const KEY_STORE = "mew-autofill-key";
 const AI_KEY_STORE = "mew-anthropic-key"; // localStorage: stays on this computer until removed
+const DRAFT_STORE = "mew-autofill-draft"; // localStorage: the form as last saved, so a refresh loses nothing
 
 // Which documents in a pack use which fields, so the form can say where each value goes.
 const USED_IN: Record<string, Kind[]> = {
-  recycler_name: ["contract", "consent-letter", "undertaking", "transfer-letter", "indemnity", "board-resolution", "authorisation-letter"],
-  recycler_gstin: ["contract", "undertaking"],
-  recycler_address: ["contract", "undertaking", "authorisation-letter"],
+  recycler_name: ["contract", "consent-letter", "undertaking", "transfer-letter", "indemnity", "board-resolution", "authorisation-letter", "declaration"],
+  recycler_gstin: ["contract", "undertaking", "declaration"],
+  recycler_address: ["contract", "undertaking", "authorisation-letter", "declaration"],
   entity_type: ["contract", "board-resolution", "authorisation-letter"],
   recycler_pan: ["authorisation-letter"],
+  proprietor_name: ["declaration"],
   recycler_email: ["contract"],
-  signatory_name: ["contract", "consent-letter", "undertaking", "board-resolution", "authorisation-letter"],
+  signatory_name: ["contract", "consent-letter", "undertaking", "board-resolution", "authorisation-letter", "declaration"],
   signatory_designation: ["contract", "consent-letter", "undertaking", "authorisation-letter"],
   signatory_phone: ["contract", "consent-letter"],
   signatory_email: ["contract", "consent-letter"],
@@ -34,7 +37,7 @@ const USED_IN: Record<string, Kind[]> = {
   producer_address: ["undertaking", "indemnity"],
   transfer_date: ["indemnity"],
   quantity_mt: ["consent-letter", "undertaking", "transfer-letter"],
-  letter_date: ["consent-letter", "undertaking", "transfer-letter", "indemnity", "authorisation-letter"],
+  letter_date: ["consent-letter", "undertaking", "transfer-letter", "indemnity", "authorisation-letter", "declaration"],
   contract_day: ["contract"],
   contract_month: ["contract"],
 };
@@ -64,6 +67,13 @@ export default function Page() {
   const [showSettings, setShowSettings] = useState(false);
   const [keyCheck, setKeyCheck] = useState<{ ok: boolean; text: string } | null>(null);
   const [done, setDone] = useState("");
+  // "Still needed": fields the chosen documents use that are still empty, typed in here and saved.
+  const [missing, setMissing] = useState<string[] | null>(null);
+  const [pending, setPending] = useState<Record<string, string>>({});
+  const fieldsRef = useRef(fields);
+  fieldsRef.current = fields;
+  const [saved, setSaved] = useState("");
+  const [checkMissing, setCheckMissing] = useState(false);
   const drop = useRef<HTMLLabelElement>(null);
 
   // Saved access key, and values a CRM can pass in the link: ?stream=battery&pack=consent&recycler_name=...
@@ -94,8 +104,8 @@ export default function Page() {
   const hasAiKey = Boolean(aiKey) || serverKey === true;
 
   const available = useMemo(
-    () => kindsFor(stream, pack),
-    [stream, pack],
+    () => kindsFor(stream, pack, fields.entity_type),
+    [stream, pack, fields.entity_type],
   );
   const chosen = kinds.filter((k) => available.includes(k));
   const uploadSize = files.reduce((n, f) => n + f.size, 0);
@@ -189,6 +199,10 @@ export default function Page() {
         return next;
       });
       setFilledByAi((old) => new Set([...old, ...found]));
+      setPending({});
+      setSaved("");
+      setMissing(null); // worked out below once the new values are in
+      setCheckMissing(true);
       setAiNotes(data.notes ?? []);
       setSources(data.sources ?? []);
       const shots: Screenshot[] = data.screenshots ?? [];
@@ -203,6 +217,11 @@ export default function Page() {
   }
 
   async function generate() {
+    // values typed in the "not found" list count even if Save wasn't pressed
+    const formFields = fieldsRef.current;
+    const typed = Object.fromEntries(Object.entries(pending).filter(([, v]) => v.trim()).map(([k, v]) => [k, v.trim()]));
+    const fields = { ...formFields, ...typed };
+    if (Object.keys(typed).length) { setFields(fields); saveDraft(fields); setPending({}); }
     setError("");
     setDone("");
     const shotBytes = chosen.includes("transfer-letter") ? screenshots.reduce((n, s) => n + s.data.length, 0) : 0;
@@ -242,6 +261,11 @@ export default function Page() {
     setFields(emptyFields());
     setTables(emptyTables());
     setScreenshots([]);
+    setMissing(null);
+    setCheckMissing(false);
+    setPending({});
+    setSaved("");
+    localStorage.removeItem(DRAFT_STORE);
     setAiNotes([]);
     setSources([]);
     setFilledByAi(new Set());
@@ -249,6 +273,55 @@ export default function Page() {
     setExtraNotes("");
     setError("");
     setDone("");
+  }
+
+  const emptyNeeded = (f: Record<string, string>) =>
+    FIELDS.filter((d) => !f[d.key]?.trim() && USED_IN[d.key]?.some((k) => chosen.includes(k))).map((d) => d.key);
+
+  // After a reading, list what is still empty (once the AI's values have landed in the form).
+  useEffect(() => {
+    if (missing === null && checkMissing) {
+      // fill what follows from other values first, so the list only asks for real gaps
+      const withDefaults = fieldDefaults(fields, tables);
+      if (Object.keys(withDefaults).some((k) => withDefaults[k] !== fields[k])) setFields(withDefaults);
+      setMissing(emptyNeeded(withDefaults));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [missing, checkMissing, fields]);
+
+  // Bring back the last saved draft after a refresh.
+  useEffect(() => {
+    try {
+      const d = JSON.parse(localStorage.getItem(DRAFT_STORE) ?? "null");
+      if (!d) return;
+      if (d.stream) setStream(d.stream);
+      if (d.pack) setPack(d.pack);
+      if (d.fields) setFields({ ...emptyFields(), ...d.fields });
+      if (d.tables) setTables({ ...emptyTables(), ...d.tables });
+      if (d.screenshots) setScreenshots(d.screenshots);
+      setSaved(`Restored the draft saved ${new Date(d.at).toLocaleString()}.`);
+      setCheckMissing(true);
+    } catch {}
+  }, []);
+
+  function saveDraft(next = fields) {
+    const draft = { at: Date.now(), stream, pack, fields: next, tables, screenshots };
+    try {
+      localStorage.setItem(DRAFT_STORE, JSON.stringify(draft));
+    } catch {
+      localStorage.setItem(DRAFT_STORE, JSON.stringify({ ...draft, screenshots: [] })); // too big with images
+    }
+  }
+
+  function saveMissing() {
+    const next = { ...fields };
+    for (const [k, v] of Object.entries(pending)) if (v.trim()) next[k] = v.trim();
+    setFields(next);
+    saveDraft(next);
+    setPending({});
+    const still = emptyNeeded(next);
+    setMissing(still);
+    setSaved(still.length ? `Saved. ${still.length} still empty: they print as blank lines.` : "Saved. Everything the documents need is filled.");
   }
 
   if (!key) {
@@ -386,6 +459,30 @@ export default function Page() {
             <ul>{aiNotes.map((n, i) => <li key={i}>{n}</li>)}</ul>
           </div>
         )}
+        {missing !== null && (
+          <div className="missing">
+            {missing.length === 0 ? (
+              <p className="ok">Nothing missing: every value the chosen documents need was found.</p>
+            ) : (
+              <>
+                <strong>Not found in the documents ({missing.length}). Enter them here and save:</strong>
+                <div className="grid">
+                  {missing.map((k) => {
+                    const f = FIELDS.find((x) => x.key === k)!;
+                    return (
+                      <label key={k} className="field" title={f.hint}>
+                        <span>{f.label} <em className="muted">· {USED_IN[k]!.filter((d) => chosen.includes(d)).map((d) => KINDS[d].replace(/\s*\(.*\)/, "")).join(", ")}</em></span>
+                        <input value={pending[k] ?? fields[k] ?? ""} placeholder={f.hint} onChange={(e) => setPending({ ...pending, [k]: e.target.value })} />
+                      </label>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+            {missing.length > 0 && <button className="primary" onClick={saveMissing}>Save these values</button>}
+          </div>
+        )}
+        {saved && <p className="ok">{saved}</p>}
       </section>
 
       <section className="card">
@@ -466,6 +563,7 @@ export default function Page() {
         <button className="primary" onClick={generate} disabled={busy !== "" || chosen.length === 0}>
           {busy === "generating" ? "Generating…" : `Generate ${chosen.length} document${chosen.length === 1 ? "" : "s"} (.docx in a .zip)`}
         </button>
+        <button className="link" onClick={() => { saveDraft(); setSaved("Saved. The form comes back as it is if you refresh."); }} disabled={busy !== ""}>Save draft</button>
         {error && <p className="error">{error}</p>}
         {done && <p className="ok">{done}</p>}
       </section>

@@ -51,3 +51,7 @@ table { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 1
 th { text-align: left; font-weight: 500; color: var(--muted); padding: 4px; }
 td { padding: 3px 4px; }
 td input { padding: 5px 6px; }
+
+.missing { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--error); border-radius: 8px; }
+.missing strong { display: block; margin-bottom: 10px; }
+.sticky .link { margin-left: 14px; }

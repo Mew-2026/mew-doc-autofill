@@ -99,6 +99,10 @@ npm run test:fill
 `test:fill` fills every template with sample data and fails if a tag or blank is left over.
 You can also edit a template directly in Word: type `{recycler_name}` etc. where a value should go.
 
+## Values the documents don't have
+
+After "Read documents", a red box lists every value the chosen documents need that the AI could not find, with the documents each one goes into. Type them there and press **Save these values**: they go into the form, are kept in this browser (so a refresh loses nothing), and print in the Word files. Values that follow from others (PAN from GSTIN, producer address, letter date from transfer date) are filled first and never asked for. **Save draft** keeps the whole form; **Start over** clears it.
+
 ## Used-oil contract pack
 
 The used-oil contract pack follows the team's own hand-filled set: Consent Letter, Contract, Undertaking,

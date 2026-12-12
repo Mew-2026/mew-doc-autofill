@@ -4,13 +4,13 @@ import PizZip from "pizzip";
 import Docxtemplater from "docxtemplater";
 import { KINDS, STREAMS, TABLES, entityKind, type FillData, type Kind, type Pack, type Stream, type TableName } from "./fields.ts";
 import { insertScreenshots, type Screenshot } from "./images.ts";
-import { producerAddress } from "./producers.ts";
+import { fieldDefaults } from "./defaults.ts";
 import { fillCertificateUnits } from "./sheets.ts";
 
 const TEMPLATE_DIR = path.join(process.cwd(), "templates");
 const BLANK = "__________";
 
-type ManifestEntry = { stream: Stream; pack: Pack; kind: Kind; file: string; fields: string[]; entity?: "partnership" | "company" };
+type ManifestEntry = { stream: Stream; pack: Pack; kind: Kind; file: string; fields: string[]; entity?: "partnership" | "company" | "proprietorship" };
 
 let manifest: ManifestEntry[] | null = null;
 export function getManifest(): ManifestEntry[] {
@@ -30,13 +30,7 @@ export function templatesFor(stream: Stream, pack: Pack, kinds?: Kind[], entity?
 
 /** Values the documents rarely state but that follow from others. */
 export function withDefaults(data: FillData): FillData {
-  const f = { ...data.fields };
-  const gstin = (f.recycler_gstin ?? "").trim().toUpperCase();
-  if (!f.recycler_pan?.trim() && /^\d{2}[A-Z]{5}\d{4}[A-Z]/.test(gstin)) f.recycler_pan = gstin.slice(2, 12);
-  if (!f.producer_address?.trim() && f.producer_name) f.producer_address = producerAddress(f.producer_name);
-  if (!f.recycler_email?.trim() && f.signatory_email) f.recycler_email = f.signatory_email;
-  const certDate = data.tables.certificates?.find((r) => r.date_of_transaction)?.date_of_transaction ?? data.tables.transactions?.find((r) => r.date_of_transaction)?.date_of_transaction;
-  if (!f.transfer_date?.trim() && certDate) f.transfer_date = certDate.replace(/-/g, "/");
+  const f = fieldDefaults(data.fields, data.tables);
   const tables = { ...data.tables, certificates: data.tables.certificates?.map((r) => { const c = { ...r }; fillCertificateUnits(c); return c; }) };
   return { ...data, fields: f, tables };
 }

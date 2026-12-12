@@ -36,7 +36,7 @@ const combos = [...new Set(getManifest().map((m) => `${m.stream}/${m.pack}`))];
 for (const combo of combos) {
   const [stream, pack] = combo.split("/") as [Stream, Pack];
   // full data, once per entity type so every board resolution / authorisation letter is filled
-  for (const entity of ["Limited Liability Partnership", "Private Limited Company"]) {
+  for (const entity of ["Limited Liability Partnership", "Private Limited Company", "Proprietorship"]) {
   const full = fillPack(stream, pack, { ...sample, fields: { ...sample.fields, entity_type: entity } });
   fs.writeFileSync(path.join(outDir, `${stream}-${pack}.zip`), full.buf);
   const zip = new PizZip(full.buf);
@@ -44,7 +44,7 @@ for (const combo of combos) {
     const text = docText(zip.file(name)!.asNodeBuffer());
     const leftTags = text.match(/\{[#/]?[a-z_]+\}/g);
     // the board resolution and authorisation letter keep blanks the signatory fills by hand
-    const leftBlanks = /Board Resolution|Authorisation Letter/.test(name) ? null : text.match(/_{4,}|…{3,}|\.{6,}/g);
+    const leftBlanks = /Board Resolution|Authorisation Letter|Declaration/.test(name) ? null : text.match(/_{4,}|…{3,}|\.{6,}/g);
     if (text.includes("[[SCREENSHOTS]]")) { problems++; console.log(`✗ ${name}: screenshot marker left`); }
     if (leftTags || leftBlanks) {
       problems++;

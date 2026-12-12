@@ -1172,6 +1172,23 @@
  {
   "stream": "usedoil",
   "pack": "contract",
+  "kind": "declaration",
+  "file": "usedoil-contract-declaration-proprie.docx",
+  "original": "Declaration (Authorised signatory).docx",
+  "fields": [
+   "letter_date",
+   "proprietor_name",
+   "recycler_address",
+   "recycler_gstin",
+   "recycler_name",
+   "signatory_name"
+  ],
+  "tables": {},
+  "entity": "proprietorship"
+ },
+ {
+  "stream": "usedoil",
+  "pack": "contract",
   "kind": "board-resolution",
   "file": "usedoil-contract-board-res-partner.docx",
   "original": "Board Resolution (only if Partnership or Company).doc",
