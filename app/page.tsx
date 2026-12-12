@@ -471,7 +471,7 @@ export default function Page() {
           </div>
         )}
         {missing !== null && (
-          <div className="missing">
+          <div className={`missing ${missing.length === 0 ? "none" : ""}`}>
             {missing.length === 0 ? (
               <p className="ok">Nothing missing: every value the chosen documents need was found.</p>
             ) : (
