@@ -89,7 +89,7 @@ Rules:
 - recycler_name: the name the firm trades under, in the same capitals as the GST certificate: its trade name when it has one (a proprietorship usually does, e.g. KHEEZER INDUSTRIES), else its legal name. Never add the proprietor's name to it; that goes in proprietor_name.
 - entity_type: from the GST certificate's constitution of business, written out: "Proprietorship Firm", "Partnership Firm", "Limited Liability Partnership" (for an LLP), "Private Limited Company", "Public Limited Company".
 - proprietor_name: for a proprietorship, the proprietor named in the GST certificate, in Title Case. It may differ from the signatory when the proprietor has authorised someone else to sign.
-- recycler_email: a company email for the recycler if a document gives one (not a personal address of the signatory); else "".
+- recycler_email: a company email for the recycler if a printed or typed document gives one (not a personal address of the signatory); else "". Never take it from handwriting: mention a handwritten email in notes instead.
 - Write no notes about recycler_email, producer_address, recycler_pan or letter_date being missing: the app fills those from other values or its own list.
 - signatory_name / signatory_designation: the person who signs for the recycler, written in Title Case (e.g. "Gaurav Agarwal", "Managing Partner") even when the document uses capitals. Prefer the authorised person on the EPR portal (name, designation, mobile, email; a designation like "Authorized Signatory" is kept as is); otherwise the proprietor, partner or director named in the GST certificate or consent. If several people qualify, say so in notes.
 - authorization_no / authorization_date / authorization_valid_till come from the SPCB consent / authorization (CTO, CCA or CC&A). cto_no is the CTO / CCA number (often the same document). If a later order extends the validity, use the extended date and say so in notes.
@@ -195,7 +195,11 @@ export async function extractFields(
   for (const { key, value } of parsed.fields) if (key in fields && value.trim() && !fields[key]) fields[key] = value.trim();
   if (!fields.producer_address && fields.producer_name) {
     fields.producer_address = producerAddress(fields.producer_name);
-    if (fields.producer_address) notes.push("Producer address taken from the app's list of producers.");
+    if (fields.producer_address) {
+      // the model may still say the address is missing; it isn't any more
+      for (let i = notes.length - 1; i >= 0; i--) if (/producer.{0,20}address/i.test(notes[i]) && /not (given|found|stated|available)|missing/i.test(notes[i])) notes.splice(i, 1);
+      notes.push("Producer address taken from the app's list of producers.");
+    }
   }
 
   // Hand back the chosen screenshots so the browser can send them with the generate request.
