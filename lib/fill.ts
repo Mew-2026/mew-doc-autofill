@@ -45,6 +45,7 @@ function tableRows(data: FillData, name: TableName) {
 export function fillTemplate(entry: ManifestEntry, data: FillData, screenshots: Screenshot[] = []): Buffer {
   const zip = new PizZip(fs.readFileSync(path.join(TEMPLATE_DIR, entry.file)));
   dropEmptyTables(zip, data);
+  dropEmptyColumns(zip, data);
   const doc = new Docxtemplater(zip, {
     paragraphLoop: true,
     linebreaks: true,
@@ -86,6 +87,57 @@ function dropEmptyTables(zip: PizZip, data: FillData) {
       .filter(([a, b]) => xml.slice(a, b).replace(/<[^>]+>/g, "").includes(`{#${n}}`))
       .sort((x, y) => x[1] - x[0] - (y[1] - y[0]))[0];
     if (hit) xml = xml.slice(0, hit[0]) + xml.slice(hit[1]);
+  }
+  zip.file("word/document.xml", xml);
+}
+
+/** Remove a table column that no row fills (e.g. HSN code when the client's register has none). */
+function dropEmptyColumns(zip: PizZip, data: FillData) {
+  const file = zip.file("word/document.xml");
+  if (!file) return;
+  let xml = file.asText();
+  const text = (x: string) => x.replace(/<[^>]+>/g, "");
+  const spans: [number, number][] = [];
+  const stack: number[] = [];
+  for (const m of xml.matchAll(/<w:tbl>|<\/w:tbl>/g)) {
+    if (m[0] === "<w:tbl>") stack.push(m.index!);
+    else { const start = stack.pop()!; spans.push([start, m.index! + m[0].length]); }
+  }
+  // innermost tables only, last first so earlier offsets stay valid
+  const inner = spans.filter(([a, b]) => !spans.some(([c, d]) => c > a && d < b)).sort((x, y) => y[0] - x[0]);
+  for (const [a, b] of inner) {
+    const tbl = xml.slice(a, b);
+    const name = (Object.keys(TABLES) as TableName[]).find((n) => text(tbl).includes(`{#${n}}`));
+    if (!name) continue;
+    const rows = tableRows(data, name);
+    if (rows.length === 0) continue;
+    const rowXml = tbl.match(/<w:tr[ >][\s\S]*?<\/w:tr>/g) ?? [];
+    const cellsOf = (r: string) => r.match(/<w:tc>[\s\S]*?<\/w:tc>/g) ?? [];
+    const loopRow = rowXml.find((r) => /\{[^{}]+\}/.test(text(r)) && cellsOf(r).length > 1);
+    if (!loopRow || rowXml.some((r) => /gridSpan|vMerge/.test(r))) continue;
+    const loopCells = cellsOf(loopRow);
+    if (rowXml.some((r) => cellsOf(r).length !== loopCells.length)) continue;
+    const drop = loopCells.map((c, i) => {
+      if (/\{[#/]/.test(text(c))) return -1; // the cell holding the loop start or end stays
+      const col = text(c).match(/\{(\w+)\}/)?.[1];
+      return col && col !== "sno" && rows.every((r) => !String((r as Record<string, unknown>)[col] ?? "").trim()) ? i : -1;
+    }).filter((i) => i >= 0);
+    if (drop.length === 0 || drop.length >= loopCells.length - 1) continue;
+    const grid = tbl.match(/<w:gridCol [^>]*\/>/g) ?? [];
+    const width = (g: string) => Number(g.match(/w:w="(\d+)"/)?.[1] ?? 0);
+    const freed = drop.reduce((sum, i) => sum + width(grid[i] ?? ""), 0);
+    const share = Math.floor(freed / (loopCells.length - drop.length));
+    const widen = (x: string) => x.replace(/(<w:tcW [^>]*w:w=")(\d+)(" [^>]*w:type="dxa")/, (_, p, w, q) => p + (Number(w) + share) + q);
+    let out = tbl;
+    for (const r of rowXml) {
+      const kept = cellsOf(r).filter((_, i) => !drop.includes(i)).map(widen);
+      out = out.replace(r, r.replace(/<w:tc>[\s\S]*<\/w:tc>/, kept.join("")));
+    }
+    if (grid.length === loopCells.length) {
+      const g = tbl.match(/<w:tblGrid>[\s\S]*?<\/w:tblGrid>/)?.[0];
+      if (g) out = out.replace(g, "<w:tblGrid>" + grid.filter((_, i) => !drop.includes(i)).map((x) => x.replace(/w:w="(\d+)"/, (_, w) => `w:w="${Number(w) + share}"`)).join("") + "</w:tblGrid>");
+    }
+    xml = xml.slice(0, a) + out + xml.slice(b);
   }
   zip.file("word/document.xml", xml);
 }

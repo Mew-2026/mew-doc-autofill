@@ -1012,6 +1012,23 @@
  },
  {
   "stream": "usedoil",
+  "pack": "consent",
+  "kind": "indemnity",
+  "file": "usedoil-contract-indemnity.docx",
+  "original": "Indemnity (1).docx",
+  "fields": [
+   "letter_date",
+   "producer_address",
+   "producer_name",
+   "recycler_name",
+   "registration_no",
+   "transfer_date",
+   "unit_place"
+  ],
+  "tables": {}
+ },
+ {
+  "stream": "usedoil",
   "pack": "contract",
   "kind": "consent-letter",
   "file": "usedoil-contract-consent-letter.docx",

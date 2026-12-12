@@ -43,7 +43,7 @@ export function kindsFor(stream: Stream, pack: Pack, entityType = ""): Kind[] {
   return (Object.keys(KINDS) as Kind[]).filter(
     (k) =>
       !(pack === "consent" && k === "contract") &&
-      (!TEAM_PACK_KINDS.includes(k) || (stream === "usedoil" && pack === "contract")) &&
+      (!TEAM_PACK_KINDS.includes(k) || (stream === "usedoil" && (pack === "contract" || k === "indemnity"))) &&
       (!entity || !ENTITY_KINDS[k] || ENTITY_KINDS[k]!.includes(entity)),
   );
 }
@@ -63,7 +63,7 @@ export const FIELDS: FieldDef[] = [
   // Recycler (GST certificate, letterhead, contact details)
   { key: "recycler_name", label: "Recycler name", hint: "Legal name of the recycler as on the GST certificate", group: "Recycler" },
   { key: "recycler_gstin", label: "Recycler GSTIN", hint: "15-character GSTIN", group: "Recycler" },
-  { key: "recycler_address", label: "Recycler registered address", hint: "Principal place of business from the GST certificate", group: "Recycler" },
+  { key: "recycler_address", label: "Recycler registered address", hint: "Unit address as on the SPCB consent (else the GST principal place)", group: "Recycler" },
   { key: "entity_type", label: "Type of entity", hint: "e.g. Proprietorship Firm, Partnership Firm, Limited Liability Partnership, Private Limited Company", group: "Recycler" },
   { key: "proprietor_name", label: "Proprietor name", hint: "Proprietorships only: the proprietor from the GST certificate, in Title Case", group: "Recycler" },
   { key: "recycler_pan", label: "Recycler PAN", hint: "Characters 3 to 12 of the GSTIN if no PAN card is given", group: "Recycler" },
