@@ -55,3 +55,4 @@ td input { padding: 5px 6px; }
 .missing { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--error); border-radius: 8px; }
 .missing strong { display: block; margin-bottom: 10px; }
 .sticky .link { margin-left: 14px; }
+select.needs { border-color: var(--error); color: var(--muted); }

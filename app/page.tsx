@@ -48,7 +48,8 @@ const emptyTables = () => ({ purchases: [], sales: [], certificates: [], transac
 export default function Page() {
   const [key, setKey] = useState("");
   const [keyInput, setKeyInput] = useState("");
-  const [stream, setStream] = useState<Stream>("battery");
+  // No stream until the user picks one: reading the documents for the wrong stream wastes an AI call.
+  const [stream, setStream] = useState<Stream | "">("");
   const [pack, setPack] = useState<Pack>("contract");
   const [kinds, setKinds] = useState<Kind[]>(Object.keys(KINDS) as Kind[]);
   const [screenshots, setScreenshots] = useState<Screenshot[]>([]);
@@ -104,7 +105,7 @@ export default function Page() {
   const hasAiKey = Boolean(aiKey) || serverKey === true;
 
   const available = useMemo(
-    () => kindsFor(stream, pack, fields.entity_type),
+    () => (stream ? kindsFor(stream, pack, fields.entity_type) : []),
     [stream, pack, fields.entity_type],
   );
   const chosen = kinds.filter((k) => available.includes(k));
@@ -164,6 +165,7 @@ export default function Page() {
   }
 
   async function readDocuments() {
+    if (!stream) return; // the button is disabled too: no AI call without a stream
     setError("");
     setDone("");
     if (uploadSize > MAX_UPLOAD) {
@@ -257,6 +259,7 @@ export default function Page() {
   }
 
   function startOver() {
+    setStream("");
     setFields(emptyFields());
     setTables(emptyTables());
     setScreenshots([]);
@@ -287,6 +290,13 @@ export default function Page() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [missing, checkMissing, fields]);
+
+  // Switching pack or ticking documents changes what is needed: list it again for the new choice.
+  const chosenKey = chosen.join(",");
+  useEffect(() => {
+    if (checkMissing) setMissing(emptyNeeded(fieldsRef.current));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chosenKey]);
 
   // Bring back the last saved draft after a refresh.
   useEffect(() => {
@@ -388,7 +398,8 @@ export default function Page() {
         <div className="row">
           <label className="field">
             <span>Waste stream</span>
-            <select value={stream} onChange={(e) => setStream(e.target.value as Stream)}>
+            <select value={stream} onChange={(e) => setStream(e.target.value as Stream | "")} className={stream ? "" : "needs"}>
+              <option value="" disabled>Choose a waste stream…</option>
               {Object.entries(STREAMS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
           </label>
@@ -446,9 +457,10 @@ export default function Page() {
           <span>Anything else (optional): paste the PO details or email text</span>
           <textarea rows={3} value={extraNotes} onChange={(e) => setExtraNotes(e.target.value)} />
         </label>
-        <button className="primary" onClick={readDocuments} disabled={busy !== "" || (files.length === 0 && !extraNotes.trim())}>
+        <button className="primary" onClick={readDocuments} disabled={busy !== "" || !stream || (files.length === 0 && !extraNotes.trim())}>
           {busy === "reading" ? "Reading documents… (up to a minute)" : "Read documents and fill the form"}
         </button>
+        {!stream && <p className="warn">Choose the waste stream in step 1 first.</p>}
         {sources.length > 0 && (
           <ul className="muted">{sources.map((s, i) => <li key={i}>{s}</li>)}</ul>
         )}
@@ -559,7 +571,7 @@ export default function Page() {
       </section>
 
       <section className="card sticky">
-        <button className="primary" onClick={generate} disabled={busy !== "" || chosen.length === 0}>
+        <button className="primary" onClick={generate} disabled={busy !== "" || !stream || chosen.length === 0}>
           {busy === "generating" ? "Generating…" : `Generate ${chosen.length} document${chosen.length === 1 ? "" : "s"} (.docx in a .zip)`}
         </button>
         <button className="link" onClick={() => { saveDraft(); setSaved("Saved. The form comes back as it is if you refresh."); }} disabled={busy !== ""}>Save draft</button>
