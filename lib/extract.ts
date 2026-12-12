@@ -86,15 +86,16 @@ ${tableList}
 Rules:
 - Copy values exactly as the documents state them. Leave a field as "" when no document states it; never guess or fill from general knowledge. A wrong value in a legal document is worse than a blank.
 - recycler_* fields describe the recycler (the seller of credits), never MEW Consultants. producer_* fields describe the producer receiving the credits, never the recycler.
-- recycler_name: the legal name from the GST certificate, in the same capitals. For a proprietorship whose trade name differs, write "Trade Name (Proprietor: Legal Name)" and mention it in notes.
+- recycler_name: the name the firm trades under, in the same capitals as the GST certificate: its trade name when it has one (a proprietorship usually does, e.g. KHEEZER INDUSTRIES), else its legal name. Never add the proprietor's name to it; that goes in proprietor_name.
 - entity_type: from the GST certificate's constitution of business, written out: "Proprietorship Firm", "Partnership Firm", "Limited Liability Partnership" (for an LLP), "Private Limited Company", "Public Limited Company".
 - proprietor_name: for a proprietorship, the proprietor named in the GST certificate, in Title Case. It may differ from the signatory when the proprietor has authorised someone else to sign.
 - recycler_email: a company email for the recycler if a document gives one (not a personal address of the signatory); else "".
+- Write no notes about recycler_email, producer_address, recycler_pan or letter_date being missing: the app fills those from other values or its own list.
 - signatory_name / signatory_designation: the person who signs for the recycler, written in Title Case (e.g. "Gaurav Agarwal", "Managing Partner") even when the document uses capitals. Prefer the authorised person on the EPR portal (name, designation, mobile, email; a designation like "Authorized Signatory" is kept as is); otherwise the proprietor, partner or director named in the GST certificate or consent. If several people qualify, say so in notes.
 - authorization_no / authorization_date / authorization_valid_till come from the SPCB consent / authorization (CTO, CCA or CC&A). cto_no is the CTO / CCA number (often the same document). If a later order extends the validity, use the extended date and say so in notes.
 - unit_place: the address of the unit exactly as the SPCB consent / authorization writes it (e.g. its "Address of the Unit"), not just the town.
 - registration_no / registration_date come from the CPCB EPR registration certificate. validity_years: the registration's validity if a document states it; otherwise the EPR certificate validity stated in the registration certificate's terms (e.g. "two years from the end of the financial year" -> "2"), and say which in notes.
-- capacity_mt: recycling capacity per annum. Prefer the CPCB registration ("annual consented recycling capacity ... MTA"); otherwise the consent. Convert other units only when the document gives what you need; otherwise leave "" and say so in notes.
+- capacity_mt: the used-oil recycling capacity per annum "as per our consent": take it from the SPCB consent / CC&A (the used oil quantity, in MT or TPA). If the consent gives it in KL, convert at 0.9 MT per KL (e.g. 8640 KL = 7776 MT) and say so in notes. If the consent gives none, use the CPCB registration ("annual consented recycling capacity ... MTA"). Note any difference between the two.
 - available_credits_mt: EPR credits the recycler holds as on the letter date, before this transfer: total certificates generated minus certificates already transferred to anyone else. Portal screenshots are usually taken after the transfer, so add this transfer's quantity back (e.g. generated 900, remaining for denomination 400, all 500 denominated now transferred including this 300 -> 400 + 300 = 700). Portal values in KG are divided by 1000. Show the working in notes.
 - producer_name and quantity_mt for this transfer come from the purchase order, email, portal transfer list or a file name like "Recycler to Producer 250 MT". Portal transfer values are in KG: 250000 KG = 250 MT.
 - transfer_date: the date the credits were transferred on the portal (transaction date). letter_date: the date the documents say the letters are dated; if none says, use transfer_date (the team dates the letters on the transfer day).
@@ -192,7 +193,10 @@ export async function extractFields(
 
   const fields: Record<string, string> = Object.fromEntries(FIELDS.map((f) => [f.key, ""]));
   for (const { key, value } of parsed.fields) if (key in fields && value.trim() && !fields[key]) fields[key] = value.trim();
-  if (!fields.producer_address && fields.producer_name) fields.producer_address = producerAddress(fields.producer_name);
+  if (!fields.producer_address && fields.producer_name) {
+    fields.producer_address = producerAddress(fields.producer_name);
+    if (fields.producer_address) notes.push("Producer address taken from the app's list of producers.");
+  }
 
   // Hand back the chosen screenshots so the browser can send them with the generate request.
   const screenshots: Screenshot[] = [];

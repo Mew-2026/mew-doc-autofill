@@ -179,15 +179,14 @@ export default function Page() {
       const res = await call("/api/extract", { method: "POST", body: form });
       const data = await res.json();
       // Only fill what the AI found; never wipe what the team already typed.
-      const found = new Set<string>();
+      // count against the form as it is now: a state updater runs later, so it can't do the counting
+      const current = fieldsRef.current;
+      const found = new Set(
+        Object.entries<string>(data.fields ?? {}).filter(([k, v]) => v?.trim() && !current[k]?.trim()).map(([k]) => k),
+      );
       setFields((old) => {
         const next = { ...old };
-        for (const [k, v] of Object.entries<string>(data.fields ?? {})) {
-          if (v && v.trim() && !old[k]?.trim()) {
-            next[k] = v.trim();
-            found.add(k);
-          }
-        }
+        for (const [k, v] of Object.entries<string>(data.fields ?? {})) if (v?.trim() && !old[k]?.trim()) next[k] = v.trim();
         return next;
       });
       setTables((old) => {
