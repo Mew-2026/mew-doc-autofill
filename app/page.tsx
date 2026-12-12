@@ -343,7 +343,7 @@ export default function Page() {
   const needsTables: TableName[] = [
     ...(chosen.includes("undertaking") ? (["purchases", "sales"] as TableName[]) : []),
     ...(chosen.includes("transfer-letter") ? (["certificates"] as TableName[]) : []),
-    ...(chosen.includes("transfer-letter") && stream === "usedoil" && pack === "contract" ? (["transactions"] as TableName[]) : []),
+    ...(chosen.includes("transfer-letter") && stream === "usedoil" ? (["transactions"] as TableName[]) : []),
   ];
 
   return (
@@ -540,7 +540,7 @@ export default function Page() {
             </fieldset>
           );
         })}
-        {chosen.includes("transfer-letter") && stream === "usedoil" && pack === "contract" && (
+        {chosen.includes("transfer-letter") && stream === "usedoil" && (
           <fieldset>
             <legend>Annexure III screenshots (pasted into the Transfer Letter)</legend>
             {screenshots.length === 0 ? (

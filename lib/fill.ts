@@ -44,6 +44,7 @@ function tableRows(data: FillData, name: TableName) {
 /** Fill one template. Fields left empty stay as a visible blank line. */
 export function fillTemplate(entry: ManifestEntry, data: FillData, screenshots: Screenshot[] = []): Buffer {
   const zip = new PizZip(fs.readFileSync(path.join(TEMPLATE_DIR, entry.file)));
+  dropEmptyTables(zip, data);
   const doc = new Docxtemplater(zip, {
     paragraphLoop: true,
     linebreaks: true,
@@ -59,6 +60,34 @@ export function fillTemplate(entry: ManifestEntry, data: FillData, screenshots: 
   doc.render(ctx);
   insertScreenshots(doc.getZip(), screenshots);
   return doc.getZip().generate({ type: "nodebuffer", compression: "DEFLATE" }) as Buffer;
+}
+
+/**
+ * Where a document has two tables for the same purpose (the Transfer Letter's transactions and
+ * certificates) and only one has rows, leave the empty one out rather than print a blank row.
+ */
+function dropEmptyTables(zip: PizZip, data: FillData) {
+  const file = zip.file("word/document.xml");
+  if (!file) return;
+  let xml = file.asText();
+  const names = (Object.keys(TABLES) as TableName[]).filter((n) => xml.replace(/<[^>]+>/g, "").includes(`{#${n}}`));
+  const filled = names.filter((n) => tableRows(data, n).some((r) => Object.keys(r).some((k) => k !== "sno")));
+  if (names.length < 2 || filled.length === 0) return;
+  for (const n of names) {
+    if (filled.includes(n)) continue;
+    // find the innermost table whose text holds this loop, by matching <w:tbl> depth
+    const spans: [number, number][] = [];
+    const stack: number[] = [];
+    for (const m of xml.matchAll(/<w:tbl>|<\/w:tbl>/g)) {
+      if (m[0] === "<w:tbl>") stack.push(m.index!);
+      else { const start = stack.pop()!; spans.push([start, m.index! + m[0].length]); }
+    }
+    const hit = spans
+      .filter(([a, b]) => xml.slice(a, b).replace(/<[^>]+>/g, "").includes(`{#${n}}`))
+      .sort((x, y) => x[1] - x[0] - (y[1] - y[0]))[0];
+    if (hit) xml = xml.slice(0, hit[0]) + xml.slice(hit[1]);
+  }
+  zip.file("word/document.xml", xml);
 }
 
 const TABLE_COLS: Set<string> = new Set(

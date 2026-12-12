@@ -949,28 +949,29 @@
    "authorization_date",
    "authorization_no",
    "authorization_valid_till",
-   "certificate_number",
-   "current_owner",
-   "date_of_transaction",
-   "generated_by",
    "letter_date",
    "producer_name",
-   "quantity_in_tonnes",
    "quantity_mt",
    "recycler_name",
    "registration_no",
-   "sno",
    "unit_place",
    "validity_years"
   ],
   "tables": {
+   "transactions": [
+    "sno",
+    "date_of_transaction",
+    "transaction_id",
+    "transfer_to",
+    "value_kg"
+   ],
    "certificates": [
     "sno",
+    "date_of_transaction",
+    "certificate_number",
     "generated_by",
     "current_owner",
-    "certificate_number",
-    "quantity_in_tonnes",
-    "date_of_transaction"
+    "certificate_value"
    ]
   }
  },
@@ -982,30 +983,21 @@
   "original": "Undertaking (Used Oil)- Annexure II.docx",
   "fields": [
    "cto_no",
-   "date_of_procurement",
-   "date_of_sales",
-   "fy_of_sales",
-   "hsn_code",
-   "invoice_number",
    "letter_date",
-   "procurement_type",
    "producer_address",
    "producer_name",
-   "quantity",
    "quantity_mt",
    "recycler_address",
    "recycler_gstin",
    "recycler_name",
    "signatory_designation",
-   "signatory_name",
-   "sno"
+   "signatory_name"
   ],
   "tables": {
    "purchases": [
     "sno",
     "date_of_procurement",
-    "procurement_type",
-    "hsn_code",
+    "material_type",
     "quantity",
     "invoice_number"
    ],
