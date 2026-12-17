@@ -110,7 +110,8 @@ function dropEmptyColumns(zip: PizZip, data: FillData) {
     const name = (Object.keys(TABLES) as TableName[]).find((n) => text(tbl).includes(`{#${n}}`));
     if (!name) continue;
     const rows = tableRows(data, name);
-    if (rows.length === 0) continue;
+    // tableRows gives one numbered empty row when there is no data: keep every column then
+    if (!rows.some((r) => Object.keys(r).some((k) => k !== "sno"))) continue;
     const rowXml = tbl.match(/<w:tr[ >][\s\S]*?<\/w:tr>/g) ?? [];
     const cellsOf = (r: string) => r.match(/<w:tc>[\s\S]*?<\/w:tc>/g) ?? [];
     const loopRow = rowXml.find((r) => /\{[^{}]+\}/.test(text(r)) && cellsOf(r).length > 1);
